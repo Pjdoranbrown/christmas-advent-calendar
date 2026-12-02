@@ -1337,34 +1337,34 @@
 
         // 1. INTERIOR REVEALED CARD (with subtle poster backdrop when available)
         const interiorHtml = `
-          <div class="absolute inset-0 rounded-2xl p-3 sm:p-3.5 flex flex-col justify-between bg-gradient-to-br from-evergreen-800 via-evergreen-900 to-charcoal-900 border ${isWatched ? "border-emerald-400/70" : "border-gold-500/50"} shadow-inner overflow-hidden transition-transform duration-200 group-hover:scale-[1.02] ${todayBorderClass}">
+          <div class="absolute inset-0 rounded-2xl p-3 sm:p-3.5 flex flex-col justify-between bg-gradient-to-br from-evergreen-800 via-evergreen-900 to-charcoal-900 border ${isWatched ? "border-emerald-400/80" : "border-gold-400/60"} shadow-inner overflow-hidden transition-transform duration-200 group-hover:scale-[1.02] ${todayBorderClass}">
             ${
               posterUrl
                 ? `<img src="${posterUrl}" alt="" referrerpolicy="no-referrer" class="pointer-events-none absolute inset-0 w-full h-full object-cover opacity-20 mix-blend-luminosity scale-105" />
-                   <div class="pointer-events-none absolute inset-0 bg-gradient-to-t from-evergreen-950/95 via-evergreen-950/75 to-evergreen-900/65"></div>`
+                   <div class="pointer-events-none absolute inset-0 bg-gradient-to-t from-evergreen-950/95 via-evergreen-950/85 to-evergreen-950/75"></div>`
                 : ""
             }
             <div class="relative z-10 flex items-center justify-between gap-1">
-              <span class="text-xs font-serif font-bold text-gold-400">Dec ${day}</span>
+              <span class="text-xs font-serif font-bold text-gold-300">Dec ${day}</span>
               ${
                 isWatched
-                  ? `<span class="px-1.5 py-0.5 rounded-md bg-emerald-500/20 border border-emerald-400/40 text-emerald-300 text-[10px] font-bold uppercase tracking-wider">✓ Watched</span>`
-                  : `<span class="text-[10px] text-stone-300 font-medium">${movie ? escapeHtml(movie.year) : ""}</span>`
+                  ? `<span class="px-1.5 py-0.5 rounded-md bg-emerald-500/25 border border-emerald-400/60 text-emerald-200 text-[10px] font-bold uppercase tracking-wider">✓ Watched</span>`
+                  : `<span class="text-[11px] text-stone-200 font-semibold">${movie ? escapeHtml(movie.year) : ""}</span>`
               }
             </div>
 
             <div class="relative z-10 my-auto py-1">
-              <h3 class="font-serif font-bold text-xs sm:text-sm text-stone-100 leading-snug line-clamp-2 drop-shadow-sm">
+              <h3 class="font-serif font-bold text-xs sm:text-sm text-white leading-snug line-clamp-2 drop-shadow">
                 ${movie ? escapeHtml(movie.title) : ""}
               </h3>
-              <p class="text-[10px] text-gold-300/85 truncate mt-0.5">
+              <p class="text-[11px] text-gold-300 truncate mt-0.5">
                 ${movie ? escapeHtml(movie.vibe) : ""}
               </p>
             </div>
 
-            <div class="relative z-10 flex items-center justify-between text-[10px] text-stone-300 pt-1 border-t border-gold-500/20">
+            <div class="relative z-10 flex items-center justify-between text-[10px] text-stone-200 pt-1 border-t border-gold-500/25">
               <span>Tap to view</span>
-              <span class="text-gold-400 group-hover:translate-x-0.5 transition-transform">→</span>
+              <span class="text-gold-300 group-hover:translate-x-0.5 transition-transform">→</span>
             </div>
           </div>
         `;
@@ -1378,8 +1378,8 @@
             </div>
 
             <!-- Left & Right Wrapping Paper Flaps (split apart when unwrapped) -->
-            <div class="absolute inset-0 rounded-2xl overflow-hidden shadow-door border-2 border-gold-400/50">
-              <div class="present-flap-left absolute inset-y-0 left-0 w-1/2 ${theme.paper} border-r border-black/15"></div>
+            <div class="absolute inset-0 rounded-2xl overflow-hidden shadow-door border-2 border-gold-400/60">
+              <div class="present-flap-left absolute inset-y-0 left-0 w-1/2 ${theme.paper} border-r border-black/20"></div>
               <div class="present-flap-right absolute inset-y-0 right-0 w-1/2 ${theme.paper} border-l border-white/10"></div>
 
               <!-- Satin Crossed Ribbons -->
@@ -1402,25 +1402,25 @@
               </svg>
             </div>
 
-            <!-- Festive Gift Tag with Date -->
+            <!-- High-Contrast Festive Gift Tag with Date -->
             <div class="present-tag pointer-events-none absolute inset-0 z-20 flex flex-col items-center justify-center p-2">
-              <div class="px-3.5 py-2 rounded-xl bg-evergreen-950/92 border border-gold-400/75 shadow-lg flex flex-col items-center justify-center min-w-[68px] backdrop-blur-sm">
+              <div class="px-3.5 py-2 rounded-xl bg-evergreen-950 border-2 border-gold-300 ring-2 ring-black/45 shadow-[0_6px_18px_rgba(0,0,0,0.85)] flex flex-col items-center justify-center min-w-[72px]">
                 ${
                   isToday
-                    ? `<span class="mb-0.5 px-2 py-0.5 rounded-full bg-gold-400 text-evergreen-950 text-[8px] font-extrabold uppercase tracking-wider">Today</span>`
-                    : `<span class="text-[9px] uppercase tracking-widest text-gold-300/80 font-semibold leading-none">Dec</span>`
+                    ? `<span class="mb-0.5 px-2 py-0.5 rounded-full bg-gold-300 text-evergreen-950 text-[9px] font-extrabold uppercase tracking-wider">Today</span>`
+                    : `<span class="text-[10px] uppercase tracking-widest text-stone-200 font-bold leading-none">Dec</span>`
                 }
-                <span class="font-serif text-2xl sm:text-3xl font-extrabold leading-tight text-transparent bg-clip-text bg-gradient-to-b from-gold-300 to-gold-500">
+                <span class="font-serif text-2xl sm:text-3xl font-extrabold leading-tight text-[#fff4cc] drop-shadow-[0_1px_2px_rgba(0,0,0,0.9)]">
                   ${day}
                 </span>
                 ${
                   day === 25
-                    ? `<span class="text-[9px] font-bold text-gold-300 tracking-wide leading-none mt-0.5">★ Xmas ★</span>`
+                    ? `<span class="text-[10px] font-bold text-gold-300 tracking-wide leading-none mt-0.5">★ Xmas ★</span>`
                     : day === 24
-                    ? `<span class="text-[9px] font-semibold text-gold-300 leading-none mt-0.5">Xmas Eve</span>`
+                    ? `<span class="text-[10px] font-bold text-gold-300 leading-none mt-0.5">Xmas Eve</span>`
                     : day === 31
-                    ? `<span class="text-[9px] font-semibold text-gold-300 leading-none mt-0.5">NYE</span>`
-                    : `<span class="text-[9px] text-stone-300/80 leading-none mt-0.5 opacity-0 group-hover:opacity-100 transition-opacity">Unwrap</span>`
+                    ? `<span class="text-[10px] font-bold text-gold-300 leading-none mt-0.5">NYE</span>`
+                    : `<span class="text-[10px] text-gold-300 font-medium leading-none mt-0.5 opacity-0 group-hover:opacity-100 transition-opacity">Unwrap</span>`
                 }
               </div>
             </div>
