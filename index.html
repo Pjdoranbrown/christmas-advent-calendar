@@ -67,37 +67,156 @@
       min-height: 100vh;
     }
 
-    /* Subtle Art-Deco / Mid-Century Frame Pattern on Closed Doors */
-    .door-pattern {
-      background-image: 
-        radial-gradient(rgba(212, 175, 55, 0.14) 1px, transparent 1px),
-        linear-gradient(135deg, rgba(255, 255, 255, 0.04) 0%, rgba(0, 0, 0, 0.2) 100%);
-      background-size: 16px 16px, 100% 100%;
+    /* ===================================================================== */
+    /* WRAPPED CHRISTMAS PRESENT STYLES & UNWRAP ANIMATION                   */
+    /* ===================================================================== */
+    .present-wrap-cranberry {
+      background-color: #821d20;
+      background-image:
+        repeating-linear-gradient(
+          -45deg,
+          rgba(243, 217, 130, 0.11) 0px,
+          rgba(243, 217, 130, 0.11) 2px,
+          transparent 2px,
+          transparent 14px
+        ),
+        radial-gradient(rgba(255, 255, 255, 0.08) 1px, transparent 1px);
+      background-size: 20px 20px, 14px 14px;
     }
 
-    .door-pattern-cranberry {
-      background-color: #7f1f20;
-      background-image: 
-        radial-gradient(rgba(243, 217, 130, 0.16) 1px, transparent 1px),
-        linear-gradient(135deg, rgba(255, 255, 255, 0.06) 0%, rgba(0, 0, 0, 0.28) 100%);
-      background-size: 16px 16px, 100% 100%;
+    .present-wrap-evergreen {
+      background-color: #143b30;
+      background-image:
+        radial-gradient(rgba(212, 175, 55, 0.22) 1.25px, transparent 1.25px),
+        radial-gradient(rgba(243, 217, 130, 0.12) 1px, transparent 1px);
+      background-size: 16px 16px;
+      background-position: 0 0, 8px 8px;
     }
 
-    /* 3D Advent Door Perspective & Hinge Animation */
+    .present-wrap-pine {
+      background-color: #132c33;
+      background-image:
+        repeating-linear-gradient(
+          45deg,
+          rgba(212, 175, 55, 0.1) 0px,
+          rgba(212, 175, 55, 0.1) 2px,
+          transparent 2px,
+          transparent 12px
+        ),
+        repeating-linear-gradient(
+          -45deg,
+          rgba(212, 175, 55, 0.07) 0px,
+          rgba(212, 175, 55, 0.07) 2px,
+          transparent 2px,
+          transparent 12px
+        );
+    }
+
+    .present-ribbon-gold {
+      background: linear-gradient(90deg, #b58d1e 0%, #f3d982 35%, #d4af37 65%, #9e7a16 100%);
+      box-shadow: 0 2px 6px rgba(0, 0, 0, 0.35);
+    }
+
+    .present-ribbon-gold-h {
+      background: linear-gradient(180deg, #b58d1e 0%, #f3d982 35%, #d4af37 65%, #9e7a16 100%);
+      box-shadow: 0 2px 6px rgba(0, 0, 0, 0.35);
+    }
+
+    .present-ribbon-red {
+      background: linear-gradient(90deg, #6e1518 0%, #c9383b 38%, #9e2a2b 68%, #5e1214 100%);
+      box-shadow: 0 2px 6px rgba(0, 0, 0, 0.38);
+    }
+
+    .present-ribbon-red-h {
+      background: linear-gradient(180deg, #6e1518 0%, #c9383b 38%, #9e2a2b 68%, #5e1214 100%);
+      box-shadow: 0 2px 6px rgba(0, 0, 0, 0.38);
+    }
+
     .door-scene {
       perspective: 1100px;
     }
 
-    .door-leaf {
-      transform-origin: left center;
-      transition: transform 0.75s cubic-bezier(0.34, 1.35, 0.64, 1), box-shadow 0.4s ease;
-      transform-style: preserve-3d;
-      backface-visibility: hidden;
+    .present-shell {
+      transition: transform 0.25s cubic-bezier(0.34, 1.56, 0.64, 1);
     }
 
-    .door-scene.is-open .door-leaf {
-      transform: rotateY(-108deg);
+    .door-scene:not(.is-open):hover .present-shell {
+      transform: translateY(-4px) scale(1.02);
+    }
+
+    .door-scene:not(.is-open):hover .present-bow {
+      transform: translateX(-50%) scale(1.1) rotate(-3deg);
+    }
+
+    .present-flap-left,
+    .present-flap-right {
+      transition: transform 0.62s cubic-bezier(0.22, 1, 0.36, 1), opacity 0.48s ease;
+    }
+
+    .present-ribbon-v,
+    .present-ribbon-h,
+    .present-tag {
+      transition: transform 0.45s cubic-bezier(0.34, 1.4, 0.64, 1), opacity 0.35s ease;
+    }
+
+    .present-bow {
+      transition: transform 0.5s cubic-bezier(0.34, 1.56, 0.64, 1), opacity 0.38s ease;
+    }
+
+    .present-sparkle {
+      opacity: 0;
+      transform: scale(0.5);
       pointer-events: none;
+    }
+
+    /* Unwrapping / Opened States */
+    .door-scene.is-open .present-shell {
+      pointer-events: none;
+    }
+
+    .door-scene.is-open .present-bow {
+      transform: translateX(-50%) translateY(-34px) scale(1.3) rotate(-14deg);
+      opacity: 0;
+    }
+
+    .door-scene.is-open .present-tag {
+      transform: scale(0.6) translateY(12px);
+      opacity: 0;
+    }
+
+    .door-scene.is-open .present-ribbon-v {
+      transform: scaleY(1.25) scaleX(0);
+      opacity: 0;
+    }
+
+    .door-scene.is-open .present-ribbon-h {
+      transform: scaleX(1.25) scaleY(0);
+      opacity: 0;
+    }
+
+    .door-scene.is-open .present-flap-left {
+      transform: translateX(-85%) rotate(-14deg) scale(0.9);
+      opacity: 0;
+    }
+
+    .door-scene.is-open .present-flap-right {
+      transform: translateX(85%) rotate(14deg) scale(0.9);
+      opacity: 0;
+    }
+
+    @keyframes sparklePop {
+      0% { opacity: 0; transform: scale(0.4) rotate(0deg); }
+      35% { opacity: 1; transform: scale(1.15) rotate(12deg); }
+      100% { opacity: 0; transform: scale(1.55) rotate(28deg); }
+    }
+
+    .door-scene.is-unwrapping .present-sparkle {
+      animation: sparklePop 0.62s ease-out forwards;
+    }
+
+    /* Already-opened cards hide wrapper immediately without re-animating */
+    .door-scene.is-open:not(.is-unwrapping) .present-shell {
+      display: none;
     }
 
     /* Shimmer animation for celebratory reveal */
@@ -266,9 +385,9 @@
     </section>
 
     <!-- 31-Day Advent Calendar Grid -->
-    <main>
-      <div id="calendar-grid" class="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 lg:grid-cols-7 gap-3.5 sm:gap-4">
-        <!-- Doors 1 to 31 injected via JS -->
+    <main class="pt-2">
+      <div id="calendar-grid" class="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 lg:grid-cols-7 gap-x-3.5 gap-y-6 sm:gap-x-4 sm:gap-y-7">
+        <!-- Presents 1 to 31 injected via JS -->
       </div>
     </main>
 
@@ -290,7 +409,7 @@
   <!-- MODAL 1: MOVIE REVEAL / TICKET STUB MODAL                             -->
   <!-- ===================================================================== -->
   <div id="movie-modal" class="fixed inset-0 z-50 hidden items-center justify-center p-4 bg-black/80 backdrop-blur-sm transition-opacity" role="dialog" aria-modal="true" aria-labelledby="modal-movie-title">
-    <div id="movie-modal-card" class="relative w-full max-w-lg bg-gradient-to-b from-evergreen-900 to-charcoal-900 border-2 border-gold-500/60 rounded-3xl shadow-2xl overflow-hidden transform transition-all scale-95 opacity-0">
+    <div id="movie-modal-card" class="relative w-full max-w-2xl max-h-[92vh] overflow-y-auto bg-gradient-to-b from-evergreen-900 to-charcoal-900 border-2 border-gold-500/60 rounded-3xl shadow-2xl transform transition-all scale-95 opacity-0">
       
       <!-- Celebratory Shimmer Overlay -->
       <div id="modal-shimmer" class="pointer-events-none absolute inset-0 w-1/2 bg-gradient-to-r from-transparent via-gold-300/20 to-transparent -translate-x-full"></div>
@@ -312,25 +431,51 @@
 
       <!-- Movie Details Body -->
       <div class="p-6 sm:p-8">
-        <div class="flex flex-wrap items-center gap-2 mb-3">
-          <span id="modal-movie-year" class="px-2.5 py-1 rounded-lg bg-gold-500/15 border border-gold-500/30 text-gold-300 text-xs font-bold">
-            1988
-          </span>
-          <span id="modal-movie-vibe" class="px-3 py-1 rounded-lg bg-evergreen-800 border border-emerald-500/20 text-emerald-200 text-xs font-medium">
-            80s Action
-          </span>
-          <span id="modal-guardrail-tag" class="hidden px-2.5 py-1 rounded-lg bg-cranberry-700/40 border border-cranberry-500/40 text-gold-300 text-xs font-medium">
-            2026 Premiere
-          </span>
+        <!-- Poster + Details Split -->
+        <div class="flex flex-col sm:flex-row gap-5 sm:gap-6 items-center sm:items-start mb-6">
+          <!-- Movie Poster Frame -->
+          <div id="modal-poster-frame" class="relative w-36 sm:w-44 aspect-[2/3] flex-shrink-0 rounded-2xl overflow-hidden border-2 border-gold-500/45 bg-evergreen-950 shadow-2xl">
+            <img
+              id="modal-poster-img"
+              src=""
+              alt="Movie poster"
+              referrerpolicy="no-referrer"
+              class="hidden w-full h-full object-cover"
+            />
+            <div id="modal-poster-fallback" class="w-full h-full flex flex-col items-center justify-center p-4 text-center bg-gradient-to-b from-cranberry-900 via-evergreen-950 to-charcoal-900">
+              <span class="text-gold-400 text-2xl mb-2">🎬</span>
+              <span id="modal-poster-fallback-title" class="font-serif font-bold text-sm text-gold-300 leading-snug line-clamp-3">
+                Feature Film
+              </span>
+              <span id="modal-poster-fallback-year" class="mt-1.5 text-[11px] text-stone-400 font-semibold">
+                Holiday Special
+              </span>
+            </div>
+          </div>
+
+          <!-- Title, Tags & Description -->
+          <div class="flex-1 min-w-0 w-full text-center sm:text-left">
+            <div class="flex flex-wrap items-center justify-center sm:justify-start gap-2 mb-3">
+              <span id="modal-movie-year" class="px-2.5 py-1 rounded-lg bg-gold-500/15 border border-gold-500/30 text-gold-300 text-xs font-bold">
+                1988
+              </span>
+              <span id="modal-movie-vibe" class="px-3 py-1 rounded-lg bg-evergreen-800 border border-emerald-500/20 text-emerald-200 text-xs font-medium">
+                80s Action
+              </span>
+              <span id="modal-guardrail-tag" class="hidden px-2.5 py-1 rounded-lg bg-cranberry-700/40 border border-cranberry-500/40 text-gold-300 text-xs font-medium">
+                2026 Premiere
+              </span>
+            </div>
+
+            <h2 id="modal-movie-title" class="font-serif text-2xl sm:text-3xl font-bold text-stone-50 leading-tight mb-3">
+              Die Hard
+            </h2>
+
+            <p id="modal-movie-note" class="text-stone-300 text-sm sm:text-base leading-relaxed bg-evergreen-950/60 border border-gold-500/15 rounded-2xl p-4 text-left">
+              "Nakatomi Plaza Christmas Eve siege."
+            </p>
+          </div>
         </div>
-
-        <h2 id="modal-movie-title" class="font-serif text-2xl sm:text-4xl font-bold text-stone-50 leading-tight mb-3">
-          Die Hard
-        </h2>
-
-        <p id="modal-movie-note" class="text-stone-300 text-sm sm:text-base leading-relaxed bg-evergreen-950/60 border border-gold-500/15 rounded-2xl p-4 mb-6">
-          "Nakatomi Plaza Christmas Eve siege."
-        </p>
 
         <!-- Primary Controls: Mark as Watched & Re-roll -->
         <div class="flex flex-col sm:flex-row gap-3">
@@ -560,6 +705,83 @@
       { id: 30, title: "It's a Wonderful Life", year: "1946", vibe: "Classic Drama", note: "George Bailey's Christmas Eve reckoning.", minDay: 1 },
       { id: 31, title: "The Santa Clause", year: "1994", vibe: "90s Family Comedy", note: "Tim Allen accidentally inherits the red suit.", minDay: 1 }
     ];
+
+    // Verified official movie poster URLs (keyed by lowercase movie title so existing saved states work seamlessly)
+    const MOVIE_POSTERS = {
+      "die hard": "https://upload.wikimedia.org/wikipedia/en/c/ca/Die_Hard_%281988_film%29_poster.jpg",
+      "lethal weapon": "https://upload.wikimedia.org/wikipedia/en/d/d9/Lethal_weapon1.jpg",
+      "violent night": "https://upload.wikimedia.org/wikipedia/en/d/d2/Violent_Night_poster.jpg",
+      "rudolph / santa claus is comin' to town": "https://thumb.wikimedia.org/wikipedia/commons/thumb/1/19/Rudolph_the_Red-Nosed_Reindeer_defective_copyright_notice.jpg/330px-Rudolph_the_Red-Nosed_Reindeer_defective_copyright_notice.jpg",
+      "the nightmare before christmas": "https://upload.wikimedia.org/wikipedia/en/9/9a/The_nightmare_before_christmas_poster.jpg",
+      "home alone": "https://upload.wikimedia.org/wikipedia/en/7/76/Home_alone_poster.jpg",
+      "home alone 2: lost in new york": "https://upload.wikimedia.org/wikipedia/en/5/50/Home_Alone_2.jpg",
+      "love actually": "https://upload.wikimedia.org/wikipedia/en/e/eb/Love_Actually_movie.jpg",
+      "kiss kiss bang bang": "https://upload.wikimedia.org/wikipedia/en/6/61/Kiss_kiss_bang_bang_poster.jpg",
+      "the long kiss goodnight": "https://upload.wikimedia.org/wikipedia/en/f/f7/Long_kiss_goodnight_ver1.jpg",
+      "gremlins": "https://upload.wikimedia.org/wikipedia/en/3/3d/Gremlins1.jpg",
+      "rare exports: a christmas tale": "https://upload.wikimedia.org/wikipedia/en/2/27/Rare_Exports_official_film_poster.jpg",
+      "klaus": "https://upload.wikimedia.org/wikipedia/en/2/26/Klaus_poster.jpeg",
+      "a year without a santa claus": "https://thumb.wikimedia.org/wikipedia/en/thumb/b/b0/YearWUSC74_tc.png/330px-YearWUSC74_tc.png",
+      "national lampoon's christmas vacation": "https://upload.wikimedia.org/wikipedia/en/5/53/NationalLampoonsChristmasVacationPoster.JPG",
+      "scrooged": "https://upload.wikimedia.org/wikipedia/en/a/a1/Scrooged_film_poster.JPG",
+      "the holiday": "https://upload.wikimedia.org/wikipedia/en/6/60/Theholidayposter.jpg",
+      "krampus": "https://upload.wikimedia.org/wikipedia/en/1/1e/Krampus_poster.jpg",
+      "jingle all the way": "https://upload.wikimedia.org/wikipedia/en/c/c4/Jingle_All_the_Way_poster.JPG",
+      "violent night 2": "https://upload.wikimedia.org/wikipedia/en/a/a2/Violent_Night_2_poster.jpeg",
+      "die hard 2": "https://upload.wikimedia.org/wikipedia/en/2/2c/Die_Hard_2.jpg",
+      "trading places": "https://upload.wikimedia.org/wikipedia/en/4/4d/Trading_Places.jpg",
+      "elf": "https://upload.wikimedia.org/wikipedia/en/d/df/Elf_movie.jpg",
+      "the muppet christmas carol": "https://upload.wikimedia.org/wikipedia/en/9/95/Muppet_christmas_carol.jpg",
+      "how the grinch stole christmas": "https://upload.wikimedia.org/wikipedia/en/e/e7/How_the_Grinch_Stole_Christmas_film_poster.jpg",
+      "office christmas party": "https://upload.wikimedia.org/wikipedia/en/8/8a/Office_Christmas_Party.png",
+      "black christmas": "https://upload.wikimedia.org/wikipedia/en/e/ee/Black_Christmas_%281974%29_poster.jpg",
+      "the night before": "https://upload.wikimedia.org/wikipedia/en/e/e0/TheNightBefore2015poster.jpg",
+      "it's a wonderful life": "https://thumb.wikimedia.org/wikipedia/commons/thumb/2/25/It%27s_a_Wonderful_Life_%281946_poster%29.jpeg/330px-It%27s_a_Wonderful_Life_%281946_poster%29.jpeg",
+      "the santa clause": "https://upload.wikimedia.org/wikipedia/en/8/86/The_Santa_Clause.jpg"
+    };
+
+    const dynamicPosterCache = {};
+
+    function getKnownPosterUrl(movie) {
+      if (!movie || !movie.title) return null;
+      const key = movie.title.trim().toLowerCase();
+      if (MOVIE_POSTERS[key]) return MOVIE_POSTERS[key];
+      if (key in dynamicPosterCache) return dynamicPosterCache[key];
+      return null;
+    }
+
+    async function fetchPosterFromWikipedia(movie) {
+      if (!movie || !movie.title) return null;
+      const key = movie.title.trim().toLowerCase();
+      if (MOVIE_POSTERS[key]) return MOVIE_POSTERS[key];
+      if (key in dynamicPosterCache) return dynamicPosterCache[key];
+
+      const cleanTitle = movie.title.trim();
+      const candidates = [
+        `${cleanTitle} (${movie.year} film)`,
+        `${cleanTitle} (film)`,
+        cleanTitle
+      ];
+
+      for (const candidate of candidates) {
+        try {
+          const slug = encodeURIComponent(candidate.replace(/\s+/g, "_"));
+          const res = await fetch(`https://en.wikipedia.org/api/rest_v1/page/summary/${slug}`);
+          if (!res.ok) continue;
+          const data = await res.json();
+          const img = data?.thumbnail?.source || data?.originalimage?.source || null;
+          if (img) {
+            dynamicPosterCache[key] = img;
+            return img;
+          }
+        } catch (err) {
+          // Ignore network errors and try next candidate
+        }
+      }
+
+      dynamicPosterCache[key] = null;
+      return null;
+    }
 
     const STORAGE_KEY = "december_movie_advent_v2";
     const IDB_DB_NAME = "DecemberMovieAdventDB";
@@ -1086,7 +1308,17 @@
         const isWatched = isOpen && assignment.watched;
         const isToday = day === highlightDay;
 
-        const isCranberryDoor = (day % 3 === 0 || day === 24 || day === 25 || day === 31);
+        // Rotate festive wrapping paper + ribbon pairings
+        const wrapThemes = [
+          { paper: "present-wrap-cranberry", ribbonV: "present-ribbon-gold", ribbonH: "present-ribbon-gold-h", bowColor: "#e5c158", bowStroke: "#9e7a16" },
+          { paper: "present-wrap-evergreen", ribbonV: "present-ribbon-red", ribbonH: "present-ribbon-red-h", bowColor: "#b83536", bowStroke: "#f3d982" },
+          { paper: "present-wrap-pine", ribbonV: "present-ribbon-gold", ribbonH: "present-ribbon-gold-h", bowColor: "#d4af37", bowStroke: "#7a5d10" }
+        ];
+        const theme = (day === 24 || day === 25 || day === 31)
+          ? wrapThemes[0]
+          : wrapThemes[(day - 1) % wrapThemes.length];
+
+        const posterUrl = movie ? getKnownPosterUrl(movie) : null;
 
         const cardWrapper = document.createElement("div");
         cardWrapper.className = `door-scene relative h-36 sm:h-40 rounded-2xl select-none cursor-pointer group ${isOpen ? "is-open" : ""}`;
@@ -1096,80 +1328,106 @@
           "aria-label",
           isOpen && movie
             ? `December ${day}: ${movie.title} (${isWatched ? "Watched" : "Unwatched"})`
-            : `December ${day}: Closed door. Tap to reveal movie.`
+            : `December ${day}: Wrapped present. Tap to unwrap movie.`
         );
 
         const todayBorderClass = isToday
           ? "ring-2 ring-gold-400 ring-offset-2 ring-offset-evergreen-950 shadow-gold-glow"
           : "";
 
-        // 1. INTERIOR REVEALED CARD
+        // 1. INTERIOR REVEALED CARD (with subtle poster backdrop when available)
         const interiorHtml = `
           <div class="absolute inset-0 rounded-2xl p-3 sm:p-3.5 flex flex-col justify-between bg-gradient-to-br from-evergreen-800 via-evergreen-900 to-charcoal-900 border ${isWatched ? "border-emerald-400/70" : "border-gold-500/50"} shadow-inner overflow-hidden transition-transform duration-200 group-hover:scale-[1.02] ${todayBorderClass}">
-            <div class="flex items-center justify-between gap-1">
+            ${
+              posterUrl
+                ? `<img src="${posterUrl}" alt="" referrerpolicy="no-referrer" class="pointer-events-none absolute inset-0 w-full h-full object-cover opacity-20 mix-blend-luminosity scale-105" />
+                   <div class="pointer-events-none absolute inset-0 bg-gradient-to-t from-evergreen-950/95 via-evergreen-950/75 to-evergreen-900/65"></div>`
+                : ""
+            }
+            <div class="relative z-10 flex items-center justify-between gap-1">
               <span class="text-xs font-serif font-bold text-gold-400">Dec ${day}</span>
               ${
                 isWatched
                   ? `<span class="px-1.5 py-0.5 rounded-md bg-emerald-500/20 border border-emerald-400/40 text-emerald-300 text-[10px] font-bold uppercase tracking-wider">✓ Watched</span>`
-                  : `<span class="text-[10px] text-stone-400 font-medium">${movie ? escapeHtml(movie.year) : ""}</span>`
+                  : `<span class="text-[10px] text-stone-300 font-medium">${movie ? escapeHtml(movie.year) : ""}</span>`
               }
             </div>
 
-            <div class="my-auto py-1">
-              <h3 class="font-serif font-bold text-xs sm:text-sm text-stone-100 leading-snug line-clamp-2">
+            <div class="relative z-10 my-auto py-1">
+              <h3 class="font-serif font-bold text-xs sm:text-sm text-stone-100 leading-snug line-clamp-2 drop-shadow-sm">
                 ${movie ? escapeHtml(movie.title) : ""}
               </h3>
-              <p class="text-[10px] text-gold-300/80 truncate mt-0.5">
+              <p class="text-[10px] text-gold-300/85 truncate mt-0.5">
                 ${movie ? escapeHtml(movie.vibe) : ""}
               </p>
             </div>
 
-            <div class="flex items-center justify-between text-[10px] text-stone-400 pt-1 border-t border-gold-500/15">
-              <span>Tap to edit/swap</span>
+            <div class="relative z-10 flex items-center justify-between text-[10px] text-stone-300 pt-1 border-t border-gold-500/20">
+              <span>Tap to view</span>
               <span class="text-gold-400 group-hover:translate-x-0.5 transition-transform">→</span>
             </div>
           </div>
         `;
 
-        // 2. EXTERIOR CLOSED ADVENT DOOR LEAF
-        const doorLeafHtml = `
-          <div class="door-leaf absolute inset-0 rounded-2xl ${isCranberryDoor ? "door-pattern-cranberry border-gold-400/60" : "bg-evergreen-800 door-pattern border-gold-500/45"} border-2 shadow-door flex flex-col items-center justify-center p-3 transition-transform duration-200 group-hover:-translate-y-0.5 ${todayBorderClass}">
-            
-            <!-- Inner Decorative Gold Frame -->
-            <div class="absolute inset-2 rounded-xl border border-gold-500/25 pointer-events-none flex flex-col justify-between p-1.5">
-              <div class="flex justify-between text-[9px] text-gold-400/60">
-                <span>✦</span>
-                <span>✦</span>
-              </div>
-              <div class="flex justify-between text-[9px] text-gold-400/60">
-                <span>✦</span>
-                <span>✦</span>
-              </div>
+        // 2. EXTERIOR WRAPPED CHRISTMAS PRESENT
+        const presentHtml = `
+          <div class="present-shell absolute inset-0 rounded-2xl ${todayBorderClass}">
+            <!-- Unwrap Sparkle Burst -->
+            <div class="present-sparkle absolute inset-0 z-30 flex items-center justify-center text-gold-300 text-3xl drop-shadow-[0_0_12px_rgba(243,217,130,0.9)]">
+              ✦ ✧ ✦
             </div>
 
-            ${
-              isToday
-                ? `<span class="mb-1 px-2 py-0.5 rounded-full bg-gold-400 text-evergreen-950 text-[9px] font-extrabold uppercase tracking-wider shadow-sm">Today</span>`
-                : `<span class="mb-0.5 text-[10px] uppercase tracking-widest text-gold-300/75 font-semibold">Dec</span>`
-            }
+            <!-- Left & Right Wrapping Paper Flaps (split apart when unwrapped) -->
+            <div class="absolute inset-0 rounded-2xl overflow-hidden shadow-door border-2 border-gold-400/50">
+              <div class="present-flap-left absolute inset-y-0 left-0 w-1/2 ${theme.paper} border-r border-black/15"></div>
+              <div class="present-flap-right absolute inset-y-0 right-0 w-1/2 ${theme.paper} border-l border-white/10"></div>
 
-            <span class="font-serif text-3xl sm:text-4xl font-extrabold text-transparent bg-clip-text bg-gradient-to-b from-gold-300 to-gold-500 drop-shadow">
-              ${day}
-            </span>
+              <!-- Satin Crossed Ribbons -->
+              <div class="present-ribbon-v pointer-events-none absolute inset-y-0 left-1/2 -translate-x-1/2 w-3.5 sm:w-4 ${theme.ribbonV} z-10"></div>
+              <div class="present-ribbon-h pointer-events-none absolute inset-x-0 top-1/2 -translate-y-1/2 h-3.5 sm:h-4 ${theme.ribbonH} z-10"></div>
+            </div>
 
-            ${
-              day === 25
-                ? `<span class="mt-1 text-[10px] font-semibold text-gold-300 tracking-wide">★ Christmas ★</span>`
-                : day === 24
-                ? `<span class="mt-1 text-[10px] font-semibold text-gold-300 tracking-wide">Christmas Eve</span>`
-                : day === 31
-                ? `<span class="mt-1 text-[10px] font-semibold text-gold-300 tracking-wide">New Year's Eve</span>`
-                : `<span class="mt-1 text-[10px] text-stone-300/70 opacity-0 group-hover:opacity-100 transition-opacity">Open Door</span>`
-            }
+            <!-- Ribbon Bow Sitting on Top of Present -->
+            <div class="present-bow pointer-events-none absolute -top-3.5 left-1/2 -translate-x-1/2 z-20 drop-shadow-md">
+              <svg width="52" height="28" viewBox="0 0 52 28" fill="none" xmlns="http://www.w3.org/2000/svg">
+                <!-- Left Loop -->
+                <path d="M25 16C18 4 5 3 5 12C5 19 17 19 25 16Z" fill="${theme.bowColor}" stroke="${theme.bowStroke}" stroke-width="1.5"/>
+                <!-- Right Loop -->
+                <path d="M27 16C34 4 47 3 47 12C47 19 35 19 27 16Z" fill="${theme.bowColor}" stroke="${theme.bowStroke}" stroke-width="1.5"/>
+                <!-- Ribbon Tails -->
+                <path d="M23 17L16 26L21 24L25 18Z" fill="${theme.bowColor}" stroke="${theme.bowStroke}" stroke-width="1"/>
+                <path d="M29 17L36 26L31 24L27 18Z" fill="${theme.bowColor}" stroke="${theme.bowStroke}" stroke-width="1"/>
+                <!-- Center Knot -->
+                <circle cx="26" cy="15" r="4.2" fill="${theme.bowColor}" stroke="${theme.bowStroke}" stroke-width="1.5"/>
+              </svg>
+            </div>
+
+            <!-- Festive Gift Tag with Date -->
+            <div class="present-tag pointer-events-none absolute inset-0 z-20 flex flex-col items-center justify-center p-2">
+              <div class="px-3.5 py-2 rounded-xl bg-evergreen-950/92 border border-gold-400/75 shadow-lg flex flex-col items-center justify-center min-w-[68px] backdrop-blur-sm">
+                ${
+                  isToday
+                    ? `<span class="mb-0.5 px-2 py-0.5 rounded-full bg-gold-400 text-evergreen-950 text-[8px] font-extrabold uppercase tracking-wider">Today</span>`
+                    : `<span class="text-[9px] uppercase tracking-widest text-gold-300/80 font-semibold leading-none">Dec</span>`
+                }
+                <span class="font-serif text-2xl sm:text-3xl font-extrabold leading-tight text-transparent bg-clip-text bg-gradient-to-b from-gold-300 to-gold-500">
+                  ${day}
+                </span>
+                ${
+                  day === 25
+                    ? `<span class="text-[9px] font-bold text-gold-300 tracking-wide leading-none mt-0.5">★ Xmas ★</span>`
+                    : day === 24
+                    ? `<span class="text-[9px] font-semibold text-gold-300 leading-none mt-0.5">Xmas Eve</span>`
+                    : day === 31
+                    ? `<span class="text-[9px] font-semibold text-gold-300 leading-none mt-0.5">NYE</span>`
+                    : `<span class="text-[9px] text-stone-300/80 leading-none mt-0.5 opacity-0 group-hover:opacity-100 transition-opacity">Unwrap</span>`
+                }
+              </div>
+            </div>
           </div>
         `;
 
-        cardWrapper.innerHTML = interiorHtml + doorLeafHtml;
+        cardWrapper.innerHTML = interiorHtml + presentHtml;
 
         // Interaction: Click / Tap / Enter key
         const handleActivate = () => handleDoorClick(day, cardWrapper);
@@ -1187,7 +1445,7 @@
 
     /**
      * =========================================================================
-     * 7. DOOR OPENING, MODAL DISPLAY, WATCHED & RE-ROLL / SWAP LOGIC
+     * 7. PRESENT UNWRAPPING, MODAL DISPLAY, POSTERS, WATCHED & SWAP LOGIC
      * =========================================================================
      */
     function handleDoorClick(day, cardElement) {
@@ -1208,7 +1466,7 @@
         playFestiveChime("reveal");
 
         if (cardElement) {
-          cardElement.classList.add("is-open");
+          cardElement.classList.add("is-unwrapping", "is-open");
         }
 
         renderDashboard();
@@ -1216,9 +1474,55 @@
         setTimeout(() => {
           renderCalendarGrid();
           openMovieModal(day, true);
-        }, 520);
+        }, 600);
       } else {
         openMovieModal(day, false);
+      }
+    }
+
+    function updateModalPoster(movie) {
+      const imgEl = document.getElementById("modal-poster-img");
+      const fallbackEl = document.getElementById("modal-poster-fallback");
+      const fallbackTitle = document.getElementById("modal-poster-fallback-title");
+      const fallbackYear = document.getElementById("modal-poster-fallback-year");
+
+      fallbackTitle.textContent = movie.title || "Feature Film";
+      fallbackYear.textContent = movie.year || "Holiday Special";
+
+      const showFallback = () => {
+        imgEl.classList.add("hidden");
+        imgEl.removeAttribute("src");
+        fallbackEl.classList.remove("hidden");
+      };
+
+      const applyUrl = (url) => {
+        if (!url) {
+          showFallback();
+          return;
+        }
+        imgEl.onload = () => {
+          fallbackEl.classList.add("hidden");
+          imgEl.classList.remove("hidden");
+        };
+        imgEl.onerror = showFallback;
+        imgEl.alt = `${movie.title} poster`;
+        imgEl.src = url;
+      };
+
+      const knownUrl = getKnownPosterUrl(movie);
+      if (knownUrl) {
+        applyUrl(knownUrl);
+      } else {
+        showFallback();
+        const requestedId = movie.id;
+        fetchPosterFromWikipedia(movie).then((fetchedUrl) => {
+          // Only apply if modal is still open on the same movie
+          if (!fetchedUrl || activeModalDay === null) return;
+          const currentAssign = state.assignments[activeModalDay];
+          if (currentAssign && currentAssign.movieId === requestedId) {
+            applyUrl(fetchedUrl);
+          }
+        });
       }
     }
 
@@ -1236,6 +1540,7 @@
       document.getElementById("modal-movie-year").textContent = movie.year || "Classic";
       document.getElementById("modal-movie-vibe").textContent = movie.vibe || "Holiday Feature";
       document.getElementById("modal-movie-note").textContent = movie.note ? `"${movie.note}"` : `"Selected for December ${day}."`;
+      updateModalPoster(movie);
 
       const newBadge = document.getElementById("modal-new-badge");
       if (isFreshReveal) {
