@@ -249,6 +249,9 @@
   <!-- Ambient Snowfall Canvas -->
   <canvas id="snow-canvas" class="fixed inset-0 pointer-events-none z-0 opacity-60"></canvas>
 
+  <!-- Celebratory Confetti Canvas -->
+  <canvas id="confetti-canvas" class="fixed inset-0 pointer-events-none z-[60]"></canvas>
+
   <!-- Main App Wrapper -->
   <div class="relative z-10 max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-6 sm:py-10">
 
@@ -474,21 +477,52 @@
             <p id="modal-movie-note" class="text-stone-300 text-sm sm:text-base leading-relaxed bg-evergreen-950/60 border border-gold-500/15 rounded-2xl p-4 text-left">
               "Nakatomi Plaza Christmas Eve siege."
             </p>
+
+            <!-- Where to Watch & Trailer Quick Links -->
+            <div class="mt-3.5 flex flex-wrap items-center justify-center sm:justify-start gap-2">
+              <a
+                id="modal-justwatch-link"
+                href="https://www.justwatch.com/"
+                target="_blank"
+                rel="noopener noreferrer"
+                class="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl bg-amber-400/15 hover:bg-amber-400/25 border border-amber-400/50 text-amber-200 font-semibold text-xs transition"
+              >
+                <span>📺</span>
+                <span>Where to Watch (JustWatch)</span>
+                <span class="opacity-75">↗</span>
+              </a>
+              <a
+                id="modal-trailer-link"
+                href="https://www.youtube.com/"
+                target="_blank"
+                rel="noopener noreferrer"
+                class="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl bg-evergreen-950/80 hover:bg-evergreen-800 border border-gold-500/35 text-stone-200 hover:text-gold-300 font-medium text-xs transition"
+              >
+                <span>▶</span>
+                <span>Watch Trailer</span>
+                <span class="opacity-75">↗</span>
+              </a>
+            </div>
           </div>
         </div>
 
-        <!-- Primary Controls: Mark as Watched & Re-roll -->
-        <div class="flex flex-col sm:flex-row gap-3">
+        <!-- Primary Controls: Mark as Watched, Re-roll & Re-wrap -->
+        <div class="flex flex-col sm:flex-row gap-2.5">
           <button id="toggle-watched-btn" type="button" class="flex-1 py-3.5 px-5 rounded-xl font-semibold text-sm transition flex items-center justify-center gap-2 border cursor-pointer">
             <span id="watched-btn-icon">☐</span>
             <span id="watched-btn-text">Mark as Watched</span>
           </button>
 
-          <button id="reroll-movie-btn" type="button" class="py-3.5 px-5 rounded-xl bg-evergreen-800 hover:bg-evergreen-700 border border-gold-500/40 text-gold-300 font-semibold text-sm transition flex items-center justify-center gap-2 cursor-pointer">
+          <button id="reroll-movie-btn" type="button" class="py-3.5 px-4 rounded-xl bg-evergreen-800 hover:bg-evergreen-700 border border-gold-500/40 text-gold-300 font-semibold text-sm transition flex items-center justify-center gap-2 cursor-pointer">
             <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
               <path stroke-linecap="round" stroke-linejoin="round" d="M4 4v5h.582m15.356 2A8.001 8.001 0 004.582 9m0 0H9m11 11v-5h-.581m0 0a8.003 8.003 0 01-15.357-2m15.357 2H15" />
             </svg>
-            <span>Re-roll Random</span>
+            <span>Re-roll</span>
+          </button>
+
+          <button id="rewrap-present-btn" type="button" title="Close this present and return the movie to the pool" class="py-3.5 px-4 rounded-xl bg-cranberry-900/80 hover:bg-cranberry-800 border border-cranberry-500/50 text-stone-100 font-semibold text-sm transition flex items-center justify-center gap-1.5 cursor-pointer">
+            <span>🎁</span>
+            <span>Re-wrap</span>
           </button>
         </div>
 
@@ -1445,9 +1479,97 @@
 
     /**
      * =========================================================================
-     * 7. PRESENT UNWRAPPING, MODAL DISPLAY, POSTERS, WATCHED & SWAP LOGIC
+     * 7. PRESENT UNWRAPPING, CONFETTI, MODAL DISPLAY, POSTERS & SWAP LOGIC
      * =========================================================================
      */
+    const confettiParticles = [];
+    let confettiAnimating = false;
+
+    function launchConfettiBurst(originX, originY, count = 48) {
+      const canvas = document.getElementById("confetti-canvas");
+      if (!canvas) return;
+      canvas.width = window.innerWidth;
+      canvas.height = window.innerHeight;
+
+      const colors = ["#f3d982", "#d4af37", "#b83536", "#e11d48", "#34d399", "#fff4cc", "#ffffff"];
+      for (let i = 0; i < count; i++) {
+        const angle = (Math.PI * 2 * i) / count + (Math.random() - 0.5) * 0.45;
+        const speed = 3.2 + Math.random() * 6.5;
+        confettiParticles.push({
+          x: originX,
+          y: originY,
+          vx: Math.cos(angle) * speed,
+          vy: Math.sin(angle) * speed - 3.2,
+          w: 5 + Math.random() * 6,
+          h: 3 + Math.random() * 5,
+          color: colors[Math.floor(Math.random() * colors.length)],
+          rotation: Math.random() * Math.PI * 2,
+          vRot: (Math.random() - 0.5) * 0.28,
+          alpha: 1,
+          decay: 0.012 + Math.random() * 0.01,
+          shape: Math.random() > 0.35 ? "rect" : "circle"
+        });
+      }
+
+      if (!confettiAnimating) {
+        confettiAnimating = true;
+        requestAnimationFrame(stepConfetti);
+      }
+    }
+
+    function launchGrandCelebration() {
+      const w = window.innerWidth;
+      const h = window.innerHeight;
+      launchConfettiBurst(w * 0.25, h * 0.4, 55);
+      setTimeout(() => launchConfettiBurst(w * 0.75, h * 0.4, 55), 180);
+      setTimeout(() => launchConfettiBurst(w * 0.5, h * 0.3, 75), 360);
+    }
+
+    function stepConfetti() {
+      const canvas = document.getElementById("confetti-canvas");
+      if (!canvas) {
+        confettiAnimating = false;
+        return;
+      }
+      const ctx = canvas.getContext("2d");
+      ctx.clearRect(0, 0, canvas.width, canvas.height);
+
+      for (let i = confettiParticles.length - 1; i >= 0; i--) {
+        const p = confettiParticles[i];
+        p.x += p.vx;
+        p.y += p.vy;
+        p.vy += 0.22; // gentle gravity
+        p.vx *= 0.985;
+        p.rotation += p.vRot;
+        p.alpha -= p.decay;
+
+        if (p.alpha <= 0 || p.y > canvas.height + 30) {
+          confettiParticles.splice(i, 1);
+          continue;
+        }
+
+        ctx.save();
+        ctx.globalAlpha = Math.max(0, p.alpha);
+        ctx.translate(p.x, p.y);
+        ctx.rotate(p.rotation);
+        ctx.fillStyle = p.color;
+        if (p.shape === "circle") {
+          ctx.beginPath();
+          ctx.arc(0, 0, p.w * 0.45, 0, Math.PI * 2);
+          ctx.fill();
+        } else {
+          ctx.fillRect(-p.w / 2, -p.h / 2, p.w, p.h);
+        }
+        ctx.restore();
+      }
+
+      if (confettiParticles.length > 0) {
+        requestAnimationFrame(stepConfetti);
+      } else {
+        confettiAnimating = false;
+      }
+    }
+
     function handleDoorClick(day, cardElement) {
       const existing = state.assignments[day];
 
@@ -1467,6 +1589,10 @@
 
         if (cardElement) {
           cardElement.classList.add("is-unwrapping", "is-open");
+          const rect = cardElement.getBoundingClientRect();
+          const cx = rect.left + rect.width / 2;
+          const cy = rect.top + rect.height / 2;
+          launchConfettiBurst(cx, cy, day === 25 ? 85 : 52);
         }
 
         renderDashboard();
@@ -1541,6 +1667,18 @@
       document.getElementById("modal-movie-vibe").textContent = movie.vibe || "Holiday Feature";
       document.getElementById("modal-movie-note").textContent = movie.note ? `"${movie.note}"` : `"Selected for December ${day}."`;
       updateModalPoster(movie);
+
+      // Update JustWatch & YouTube Trailer quick links
+      const searchTitle = movie.title.split("/")[0].trim();
+      const justWatchLink = document.getElementById("modal-justwatch-link");
+      if (justWatchLink) {
+        justWatchLink.href = `https://www.justwatch.com/search?q=${encodeURIComponent(searchTitle)}`;
+      }
+      const trailerLink = document.getElementById("modal-trailer-link");
+      if (trailerLink) {
+        const trailerQuery = `${searchTitle} ${movie.year || ""} official trailer`.trim();
+        trailerLink.href = `https://www.youtube.com/results?search_query=${encodeURIComponent(trailerQuery)}`;
+      }
 
       const newBadge = document.getElementById("modal-new-badge");
       if (isFreshReveal) {
@@ -1640,11 +1778,36 @@
       const entry = state.assignments[activeModalDay];
       entry.watched = !entry.watched;
       saveState();
-      if (entry.watched) playFestiveChime("watch");
+      if (entry.watched) {
+        playFestiveChime("watch");
+        const watchedTotal = Object.values(state.assignments).filter(e => e.watched).length;
+        if (watchedTotal === 31) {
+          launchGrandCelebration();
+          showToast("🎉 All 31 Christmas movies watched! Happy New Year!");
+        }
+      }
 
       updateModalWatchedButton(entry.watched);
       renderDashboard();
       renderCalendarGrid();
+    }
+
+    function handleRewrapPresent() {
+      if (activeModalDay === null || !state.assignments[activeModalDay]) return;
+      const day = activeModalDay;
+      const movieId = state.assignments[day].movieId;
+      const movie = state.movies.find(m => m.id === movieId);
+
+      delete state.assignments[day];
+      saveState();
+      closeMovieModal();
+      renderDashboard();
+      renderCalendarGrid();
+      showToast(
+        movie
+          ? `Re-wrapped December ${day} — "${movie.title}" is back in the pool!`
+          : `Re-wrapped December ${day}!`
+      );
     }
 
     function handleRerollMovie() {
@@ -2270,6 +2433,7 @@
       });
       document.getElementById("toggle-watched-btn").addEventListener("click", handleToggleWatched);
       document.getElementById("reroll-movie-btn").addEventListener("click", handleRerollMovie);
+      document.getElementById("rewrap-present-btn").addEventListener("click", handleRewrapPresent);
       document.getElementById("manual-swap-btn").addEventListener("click", handleSpecificSwap);
 
       // Pool Modal controls
