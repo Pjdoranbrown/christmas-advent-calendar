@@ -922,14 +922,6 @@
       }
     }
 
-    function saveState() {
-      try {
-        localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
-      } catch (err) {
-        console.warn("Could not persist calendar state:", err);
-      }
-    }
-
     function escapeHtml(str) {
       return String(str ?? "")
         .replace(/&/g, "&amp;")
