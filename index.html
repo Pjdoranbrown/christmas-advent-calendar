@@ -1,0 +1,2044 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>December Movie Advent Calendar</title>
+  <!-- Tailwind CSS -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <!-- Google Fonts: Playfair Display & Inter -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Playfair+Display:ital,wght@0,600;0,700;0,800;1,600&display=swap" rel="stylesheet" />
+  <!-- Tone.js for subtle festive chimes -->
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/tone/14.8.49/Tone.js"></script>
+
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          colors: {
+            evergreen: {
+              950: '#081814',
+              900: '#0f2922',
+              800: '#163b31',
+              700: '#1f4f42',
+            },
+            cranberry: {
+              900: '#5e1617',
+              800: '#7f1f20',
+              700: '#9e2a2b',
+              600: '#b83536',
+            },
+            gold: {
+              300: '#f3d982',
+              400: '#e5c158',
+              500: '#d4af37',
+              600: '#b59224',
+            },
+            charcoal: {
+              900: '#121514',
+              800: '#1b201e',
+            }
+          },
+          fontFamily: {
+            serif: ['"Playfair Display"', 'Georgia', 'serif'],
+            sans: ['Inter', 'system-ui', 'sans-serif'],
+          },
+          boxShadow: {
+            'gold-glow': '0 0 25px rgba(212, 175, 55, 0.25)',
+            'door': '0 10px 25px -5px rgba(0, 0, 0, 0.5), 0 4px 10px -2px rgba(0, 0, 0, 0.3)',
+          }
+        }
+      }
+    };
+  </script>
+
+  <style>
+    body {
+      background-color: #081814;
+      background-image: 
+        radial-gradient(circle at 20% 15%, rgba(22, 59, 49, 0.65) 0%, transparent 50%),
+        radial-gradient(circle at 85% 80%, rgba(158, 42, 43, 0.22) 0%, transparent 50%),
+        linear-gradient(180deg, #0b201a 0%, #081814 100%);
+      color: #f4f1ea;
+      font-family: 'Inter', sans-serif;
+      overflow-x: hidden;
+      min-height: 100vh;
+    }
+
+    /* Subtle Art-Deco / Mid-Century Frame Pattern on Closed Doors */
+    .door-pattern {
+      background-image: 
+        radial-gradient(rgba(212, 175, 55, 0.14) 1px, transparent 1px),
+        linear-gradient(135deg, rgba(255, 255, 255, 0.04) 0%, rgba(0, 0, 0, 0.2) 100%);
+      background-size: 16px 16px, 100% 100%;
+    }
+
+    .door-pattern-cranberry {
+      background-color: #7f1f20;
+      background-image: 
+        radial-gradient(rgba(243, 217, 130, 0.16) 1px, transparent 1px),
+        linear-gradient(135deg, rgba(255, 255, 255, 0.06) 0%, rgba(0, 0, 0, 0.28) 100%);
+      background-size: 16px 16px, 100% 100%;
+    }
+
+    /* 3D Advent Door Perspective & Hinge Animation */
+    .door-scene {
+      perspective: 1100px;
+    }
+
+    .door-leaf {
+      transform-origin: left center;
+      transition: transform 0.75s cubic-bezier(0.34, 1.35, 0.64, 1), box-shadow 0.4s ease;
+      transform-style: preserve-3d;
+      backface-visibility: hidden;
+    }
+
+    .door-scene.is-open .door-leaf {
+      transform: rotateY(-108deg);
+      pointer-events: none;
+    }
+
+    /* Shimmer animation for celebratory reveal */
+    @keyframes shimmerSweep {
+      0% { transform: translateX(-120%) skewX(-20deg); }
+      100% { transform: translateX(220%) skewX(-20deg); }
+    }
+
+    .animate-shimmer {
+      animation: shimmerSweep 1.1s ease-in-out;
+    }
+
+    /* Custom Scrollbar for Modals */
+    ::-webkit-scrollbar {
+      width: 6px;
+      height: 6px;
+    }
+    ::-webkit-scrollbar-track {
+      background: #0f2922;
+      border-radius: 9999px;
+    }
+    ::-webkit-scrollbar-thumb {
+      background: #d4af37;
+      border-radius: 9999px;
+    }
+  </style>
+</head>
+<body class="relative selection:bg-gold-500 selection:text-evergreen-950">
+
+  <!-- Ambient Snowfall Canvas -->
+  <canvas id="snow-canvas" class="fixed inset-0 pointer-events-none z-0 opacity-60"></canvas>
+
+  <!-- Main App Wrapper -->
+  <div class="relative z-10 max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-6 sm:py-10">
+
+    <!-- Header & Retro Cinema Marquee -->
+    <header class="text-center mb-8">
+      <div class="inline-flex items-center gap-2 px-3.5 py-1 rounded-full bg-evergreen-800/80 border border-gold-500/40 text-gold-300 text-xs font-semibold tracking-widest uppercase mb-3 shadow-sm">
+        <span>✦</span>
+        <span>31 Nights of Holiday Cinema</span>
+        <span>✦</span>
+      </div>
+      <h1 class="font-serif text-3xl sm:text-5xl lg:text-6xl font-bold tracking-tight text-transparent bg-clip-text bg-gradient-to-b from-gold-300 via-gold-400 to-gold-600 drop-shadow-sm">
+        December Movie Advent
+      </h1>
+      <p class="mt-2.5 text-sm sm:text-base text-stone-300 max-w-2xl mx-auto">
+        Tap any date door from <span class="text-gold-300 font-medium">Dec 1 to Dec 31</span> to draw your feature presentation for the night. Release-date guardrails keep 2026 premieres locked until they drop.
+      </p>
+    </header>
+
+    <!-- In-App Browser / Restricted Storage Warning Banner -->
+    <div id="storage-warning-banner" class="hidden mb-6 rounded-2xl bg-gradient-to-r from-cranberry-900/95 via-cranberry-800/95 to-evergreen-900/95 border-2 border-gold-400/70 p-4 shadow-2xl">
+      <div class="flex items-start justify-between gap-3">
+        <div class="flex items-start gap-3">
+          <span class="text-xl leading-none mt-0.5">🛡️</span>
+          <div class="text-xs sm:text-sm text-stone-100 leading-relaxed">
+            <p class="font-bold text-gold-300" id="storage-warning-title">
+              In-App Browser Detected — Protect Your Calendar Progress
+            </p>
+            <p class="mt-1 text-stone-200" id="storage-warning-body">
+              Apps like Messenger, Instagram, or Discord clear data when closed. Tap the menu (<span class="font-bold text-gold-300">•••</span>) and choose <span class="font-bold text-white">"Open in Safari / Chrome"</span>, or tap <span class="font-bold text-gold-300">Copy Save Link</span> to bookmark your progress.
+            </p>
+            <div class="mt-3 flex flex-wrap items-center gap-2">
+              <button type="button" id="banner-copy-link-btn" class="px-3.5 py-2 rounded-xl bg-gold-500 hover:bg-gold-400 text-evergreen-950 font-bold text-xs transition cursor-pointer shadow">
+                🔗 Copy Save Link Now
+              </button>
+              <button type="button" id="dismiss-storage-warning-btn" class="px-3 py-2 rounded-xl bg-evergreen-950/70 hover:bg-evergreen-950 text-stone-300 text-xs font-medium transition cursor-pointer">
+                Got it
+              </button>
+            </div>
+          </div>
+        </div>
+        <button type="button" id="close-storage-warning-x" aria-label="Dismiss warning" class="text-stone-300 hover:text-white p-1 cursor-pointer">
+          ✕
+        </button>
+      </div>
+    </div>
+
+    <!-- Top Dashboard Control Bar -->
+    <section aria-label="Calendar Controls and Progress" class="bg-evergreen-900/90 backdrop-blur-md border border-gold-500/30 rounded-2xl p-4 sm:p-5 mb-8 shadow-door">
+      <div class="flex flex-col lg:flex-row lg:items-center lg:justify-between gap-4">
+        
+        <!-- Progress Stats -->
+        <div class="grid grid-cols-2 sm:flex sm:flex-wrap items-center gap-3 sm:gap-6">
+          <div class="bg-evergreen-950/80 border border-gold-500/20 rounded-xl px-4 py-2.5 flex items-center gap-3">
+            <div class="w-9 h-9 rounded-lg bg-gold-500/15 border border-gold-500/30 flex items-center justify-center text-gold-400 font-serif font-bold text-lg">
+              ★
+            </div>
+            <div>
+              <div class="text-[11px] uppercase tracking-wider text-stone-400 font-semibold">Doors Revealed</div>
+              <div class="text-lg sm:text-xl font-bold text-stone-100">
+                <span id="revealed-count" class="text-gold-400">0</span> <span class="text-stone-500 text-sm font-normal">/ 31</span>
+              </div>
+            </div>
+          </div>
+
+          <div class="bg-evergreen-950/80 border border-gold-500/20 rounded-xl px-4 py-2.5 flex items-center gap-3">
+            <div class="w-9 h-9 rounded-lg bg-cranberry-700/30 border border-cranberry-600/40 flex items-center justify-center text-gold-300 font-bold text-base">
+              ✓
+            </div>
+            <div>
+              <div class="text-[11px] uppercase tracking-wider text-stone-400 font-semibold">Movies Watched</div>
+              <div class="text-lg sm:text-xl font-bold text-stone-100">
+                <span id="watched-count" class="text-emerald-400">0</span> <span class="text-stone-500 text-sm font-normal">/ <span id="total-movies-badge">31</span></span>
+              </div>
+            </div>
+          </div>
+
+          <!-- Active Today Indicator Pill -->
+          <div class="col-span-2 sm:col-span-1 bg-evergreen-950/60 border border-gold-500/20 rounded-xl px-3.5 py-2 flex items-center justify-between sm:justify-start gap-2.5">
+            <span class="inline-block w-2.5 h-2.5 rounded-full bg-gold-400 animate-pulse"></span>
+            <span id="today-badge-text" class="text-xs sm:text-sm text-stone-200 font-medium">Today: Dec 1</span>
+          </div>
+        </div>
+
+        <!-- Action Buttons -->
+        <div class="flex flex-wrap items-center gap-2.5 sm:gap-3">
+          <button id="toggle-sound-btn" type="button" title="Toggle Festive Chimes" class="p-3 rounded-xl bg-evergreen-950/90 hover:bg-evergreen-800 border border-gold-500/30 text-gold-300 transition flex items-center justify-center gap-1.5 text-xs sm:text-sm font-medium cursor-pointer">
+            <span id="sound-icon">🔊</span>
+            <span class="hidden sm:inline" id="sound-label">Sound On</span>
+          </button>
+
+          <button id="copy-save-link-btn" type="button" title="Copy URL with your saved progress" class="flex-1 sm:flex-none px-4 py-3 rounded-xl bg-emerald-800/90 hover:bg-emerald-700 border border-emerald-400/50 text-emerald-100 font-semibold text-xs sm:text-sm shadow-sm transition flex items-center justify-center gap-2 cursor-pointer">
+            <svg class="w-4 h-4 text-gold-300" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M13.828 10.172a4 4 0 00-5.656 0l-4 4a4 4 0 105.656 5.656l1.102-1.101m-.758-4.899a4 4 0 005.656 0l4-4a4 4 0 00-5.656-5.656l-1.1 1.1" />
+            </svg>
+            <span>Copy Save Link</span>
+          </button>
+
+          <button id="open-master-btn" type="button" class="flex-1 sm:flex-none px-4 py-3 rounded-xl bg-evergreen-800 hover:bg-evergreen-700 border border-gold-500/40 text-gold-300 font-semibold text-xs sm:text-sm shadow-sm transition flex items-center justify-center gap-2 cursor-pointer">
+            <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M11 5H6a2 2 0 00-2 2v11a2 2 0 002 2h11a2 2 0 002-2v-5m-1.414-9.414a2 2 0 112.828 2.828L11.828 15H9v-2.828l8.586-8.586z" />
+            </svg>
+            <span>Edit Master List (<span id="master-btn-count">31</span>)</span>
+          </button>
+
+          <button id="open-pool-btn" type="button" class="flex-1 sm:flex-none px-4 py-3 rounded-xl bg-gradient-to-r from-gold-500 to-gold-600 hover:from-gold-400 hover:to-gold-500 text-evergreen-950 font-semibold text-xs sm:text-sm shadow-md transition flex items-center justify-center gap-2 cursor-pointer">
+            <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M4 6h16M4 12h16M4 18h10" />
+            </svg>
+            <span>Remaining Pool (<span id="pool-btn-count">31</span>)</span>
+          </button>
+
+          <button id="reset-calendar-btn" type="button" class="px-4 py-3 rounded-xl bg-cranberry-800/80 hover:bg-cranberry-700 border border-cranberry-600/50 text-stone-100 font-medium text-xs sm:text-sm transition flex items-center justify-center gap-1.5 cursor-pointer">
+            <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M4 4v5h.582m15.356 2A8.001 8.001 0 004.582 9m0 0H9m11 11v-5h-.581m0 0a8.003 8.003 0 01-15.357-2m15.357 2H15" />
+            </svg>
+            <span>Reset Doors</span>
+          </button>
+        </div>
+      </div>
+
+      <!-- Warning Banner if Master List has < 31 movies -->
+      <div id="short-pool-warning" class="hidden mt-3.5 px-4 py-2.5 rounded-xl bg-cranberry-900/70 border border-cranberry-500/50 text-gold-300 text-xs flex items-center justify-between gap-2">
+        <div class="flex items-center gap-2">
+          <span>⚠️</span>
+          <span id="short-pool-warning-text">Your master list currently has fewer than 31 movies, so some late-December doors may run out of films.</span>
+        </div>
+        <button type="button" id="warning-open-master-btn" class="underline font-semibold hover:text-white whitespace-nowrap cursor-pointer">Add Movies</button>
+      </div>
+
+      <!-- Progress Bar -->
+      <div class="mt-4 w-full h-2 bg-evergreen-950 rounded-full overflow-hidden border border-gold-500/15">
+        <div id="progress-bar-fill" class="h-full bg-gradient-to-r from-cranberry-600 via-gold-500 to-emerald-400 transition-all duration-500" style="width: 0%"></div>
+      </div>
+    </section>
+
+    <!-- 31-Day Advent Calendar Grid -->
+    <main>
+      <div id="calendar-grid" class="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 lg:grid-cols-7 gap-3.5 sm:gap-4">
+        <!-- Doors 1 to 31 injected via JS -->
+      </div>
+    </main>
+
+    <!-- Legend / Footer -->
+    <footer class="mt-10 pt-6 border-t border-gold-500/20 flex flex-col sm:flex-row items-center justify-between gap-4 text-xs text-stone-400">
+      <div class="flex flex-wrap items-center justify-center sm:justify-start gap-4">
+        <span class="inline-flex items-center gap-1.5"><span class="w-2.5 h-2.5 rounded-full bg-gold-400"></span> Highlighted Current Date</span>
+        <span class="inline-flex items-center gap-1.5"><span class="w-2.5 h-2.5 rounded-full bg-emerald-400"></span> Watched Feature</span>
+        <span class="inline-flex items-center gap-1.5"><span class="text-gold-400">🎬</span> 2026 Release Guardrails Active (Dec 2 & Dec 3)</span>
+      </div>
+      <div class="text-stone-400 flex items-center gap-1.5">
+        <span class="inline-block w-2 h-2 rounded-full bg-emerald-400"></span>
+        <span>Auto-synced to URL Hash, IndexedDB & Local Storage</span>
+      </div>
+    </footer>
+  </div>
+
+  <!-- ===================================================================== -->
+  <!-- MODAL 1: MOVIE REVEAL / TICKET STUB MODAL                             -->
+  <!-- ===================================================================== -->
+  <div id="movie-modal" class="fixed inset-0 z-50 hidden items-center justify-center p-4 bg-black/80 backdrop-blur-sm transition-opacity" role="dialog" aria-modal="true" aria-labelledby="modal-movie-title">
+    <div id="movie-modal-card" class="relative w-full max-w-lg bg-gradient-to-b from-evergreen-900 to-charcoal-900 border-2 border-gold-500/60 rounded-3xl shadow-2xl overflow-hidden transform transition-all scale-95 opacity-0">
+      
+      <!-- Celebratory Shimmer Overlay -->
+      <div id="modal-shimmer" class="pointer-events-none absolute inset-0 w-1/2 bg-gradient-to-r from-transparent via-gold-300/20 to-transparent -translate-x-full"></div>
+
+      <!-- Top Ticket Stub Header -->
+      <div class="bg-cranberry-800/90 border-b border-gold-500/40 px-6 py-4 flex items-center justify-between">
+        <div class="flex items-center gap-2.5">
+          <span class="px-3 py-1 rounded-full bg-evergreen-950/90 border border-gold-500/50 text-gold-300 font-serif font-bold text-sm tracking-wide" id="modal-day-badge">
+            December 1
+          </span>
+          <span id="modal-new-badge" class="hidden px-2.5 py-0.5 rounded-full bg-gold-400 text-evergreen-950 text-[11px] font-bold uppercase tracking-wider">
+            Now Showing!
+          </span>
+        </div>
+        <button id="close-movie-modal" type="button" aria-label="Close modal" class="w-9 h-9 rounded-full bg-evergreen-950/60 hover:bg-evergreen-950 text-stone-300 hover:text-gold-300 flex items-center justify-center transition cursor-pointer">
+          ✕
+        </button>
+      </div>
+
+      <!-- Movie Details Body -->
+      <div class="p-6 sm:p-8">
+        <div class="flex flex-wrap items-center gap-2 mb-3">
+          <span id="modal-movie-year" class="px-2.5 py-1 rounded-lg bg-gold-500/15 border border-gold-500/30 text-gold-300 text-xs font-bold">
+            1988
+          </span>
+          <span id="modal-movie-vibe" class="px-3 py-1 rounded-lg bg-evergreen-800 border border-emerald-500/20 text-emerald-200 text-xs font-medium">
+            80s Action
+          </span>
+          <span id="modal-guardrail-tag" class="hidden px-2.5 py-1 rounded-lg bg-cranberry-700/40 border border-cranberry-500/40 text-gold-300 text-xs font-medium">
+            2026 Premiere
+          </span>
+        </div>
+
+        <h2 id="modal-movie-title" class="font-serif text-2xl sm:text-4xl font-bold text-stone-50 leading-tight mb-3">
+          Die Hard
+        </h2>
+
+        <p id="modal-movie-note" class="text-stone-300 text-sm sm:text-base leading-relaxed bg-evergreen-950/60 border border-gold-500/15 rounded-2xl p-4 mb-6">
+          "Nakatomi Plaza Christmas Eve siege."
+        </p>
+
+        <!-- Primary Controls: Mark as Watched & Re-roll -->
+        <div class="flex flex-col sm:flex-row gap-3">
+          <button id="toggle-watched-btn" type="button" class="flex-1 py-3.5 px-5 rounded-xl font-semibold text-sm transition flex items-center justify-center gap-2 border cursor-pointer">
+            <span id="watched-btn-icon">☐</span>
+            <span id="watched-btn-text">Mark as Watched</span>
+          </button>
+
+          <button id="reroll-movie-btn" type="button" class="py-3.5 px-5 rounded-xl bg-evergreen-800 hover:bg-evergreen-700 border border-gold-500/40 text-gold-300 font-semibold text-sm transition flex items-center justify-center gap-2 cursor-pointer">
+            <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M4 4v5h.582m15.356 2A8.001 8.001 0 004.582 9m0 0H9m11 11v-5h-.581m0 0a8.003 8.003 0 01-15.357-2m15.357 2H15" />
+            </svg>
+            <span>Re-roll Random</span>
+          </button>
+        </div>
+
+        <!-- Manual Specific Swap Dropdown -->
+        <div class="mt-4 pt-4 border-t border-gold-500/20">
+          <label for="manual-swap-select" class="block text-[11px] uppercase tracking-wider text-gold-300/80 font-semibold mb-2">
+            Or Pick a Specific Film From Remaining Pool
+          </label>
+          <div class="flex flex-col sm:flex-row gap-2">
+            <select id="manual-swap-select" class="flex-1 px-3.5 py-2.5 rounded-xl bg-evergreen-950 border border-gold-500/35 text-xs sm:text-sm text-stone-100 focus:outline-none focus:border-gold-400">
+              <option value="">Choose a movie to swap in...</option>
+            </select>
+            <button id="manual-swap-btn" type="button" class="px-4 py-2.5 rounded-xl bg-gold-500/20 hover:bg-gold-500/30 border border-gold-500/50 text-gold-300 font-semibold text-xs sm:text-sm transition cursor-pointer whitespace-nowrap">
+              Swap Film
+            </button>
+          </div>
+        </div>
+
+        <p id="reroll-hint" class="mt-3 text-center text-[11px] text-stone-400">
+          Not in the mood tonight? Re-rolling returns this film to the pool and draws another eligible title.
+        </p>
+      </div>
+    </div>
+  </div>
+
+  <!-- ===================================================================== -->
+  <!-- MODAL 2: REMAINING POOL & MANUAL ASSIGNMENT DRAWER/MODAL              -->
+  <!-- ===================================================================== -->
+  <div id="pool-modal" class="fixed inset-0 z-50 hidden items-center justify-center p-4 bg-black/80 backdrop-blur-sm" role="dialog" aria-modal="true" aria-labelledby="pool-modal-title">
+    <div class="w-full max-w-3xl max-h-[88vh] flex flex-col bg-evergreen-900 border-2 border-gold-500/50 rounded-3xl shadow-2xl overflow-hidden">
+      
+      <!-- Header -->
+      <div class="px-6 py-4 bg-evergreen-950/90 border-b border-gold-500/30 flex items-center justify-between">
+        <div>
+          <h2 id="pool-modal-title" class="font-serif text-xl sm:text-2xl font-bold text-gold-300">
+            Remaining Movie Pool (<span id="pool-modal-count">31</span>)
+          </h2>
+          <p class="text-xs text-stone-400 mt-0.5">
+            Unassigned films still waiting behind closed doors—or assign one manually to an open date.
+          </p>
+        </div>
+        <button id="close-pool-modal" type="button" aria-label="Close pool modal" class="w-9 h-9 rounded-full bg-evergreen-800 hover:bg-evergreen-700 text-stone-300 hover:text-gold-300 flex items-center justify-center transition cursor-pointer">
+          ✕
+        </button>
+      </div>
+
+      <!-- Filter / Search Bar -->
+      <div class="px-6 py-3 bg-evergreen-900 border-b border-gold-500/20 flex flex-col sm:flex-row gap-3">
+        <input id="pool-search-input" type="text" placeholder="Filter by title, year, or vibe..." class="flex-1 px-4 py-2.5 rounded-xl bg-evergreen-950 border border-gold-500/30 text-sm text-stone-100 placeholder-stone-500 focus:outline-none focus:border-gold-400" />
+        <select id="pool-filter-select" class="px-4 py-2.5 rounded-xl bg-evergreen-950 border border-gold-500/30 text-sm text-stone-200 focus:outline-none focus:border-gold-400">
+          <option value="unpicked">Unpicked Only</option>
+          <option value="all">All 31 Films</option>
+        </select>
+      </div>
+
+      <!-- Movie List -->
+      <div id="pool-list-container" class="p-4 sm:p-6 overflow-y-auto space-y-3 flex-1">
+        <!-- Populated dynamically via JS -->
+      </div>
+    </div>
+  </div>
+
+  <!-- ===================================================================== -->
+  <!-- MODAL 2B: EDIT MASTER MOVIE LIST MODAL                                -->
+  <!-- ===================================================================== -->
+  <div id="master-modal" class="fixed inset-0 z-50 hidden items-center justify-center p-4 bg-black/80 backdrop-blur-sm" role="dialog" aria-modal="true" aria-labelledby="master-modal-title">
+    <div class="w-full max-w-4xl max-h-[90vh] flex flex-col bg-evergreen-900 border-2 border-gold-500/60 rounded-3xl shadow-2xl overflow-hidden">
+      
+      <!-- Header -->
+      <div class="px-6 py-4 bg-evergreen-950/95 border-b border-gold-500/30 flex flex-wrap items-center justify-between gap-3">
+        <div>
+          <div class="flex items-center gap-2.5">
+            <h2 id="master-modal-title" class="font-serif text-xl sm:text-2xl font-bold text-gold-300">
+              Customize Master Movie List
+            </h2>
+            <span id="master-modal-ratio-badge" class="px-2.5 py-0.5 rounded-full bg-gold-500/20 border border-gold-500/40 text-gold-300 text-xs font-bold">
+              31 / 31 Days
+            </span>
+          </div>
+          <p class="text-xs text-stone-400 mt-0.5">
+            Edit titles, swap out movies, add new favorites, or export/import a full backup JSON (including opened & watched days).
+          </p>
+        </div>
+        <button id="close-master-modal" type="button" aria-label="Close master list modal" class="w-9 h-9 rounded-full bg-evergreen-800 hover:bg-evergreen-700 text-stone-300 hover:text-gold-300 flex items-center justify-center transition cursor-pointer">
+          ✕
+        </button>
+      </div>
+
+      <!-- Add New Movie Form -->
+      <form id="add-movie-form" class="px-6 py-4 bg-evergreen-950/60 border-b border-gold-500/25">
+        <div class="text-xs font-semibold uppercase tracking-wider text-gold-300 mb-2.5 flex items-center gap-1.5">
+          <span>+</span>
+          <span>Add a Movie to the Master Lineup</span>
+        </div>
+        <div class="grid grid-cols-1 sm:grid-cols-12 gap-2.5">
+          <input id="new-movie-title" type="text" required placeholder="Movie Title (e.g., Bad Santa)" class="sm:col-span-4 px-3.5 py-2.5 rounded-xl bg-evergreen-950 border border-gold-500/30 text-xs sm:text-sm text-stone-100 placeholder-stone-500 focus:outline-none focus:border-gold-400" />
+          <input id="new-movie-year" type="text" placeholder="Year (e.g., 2003)" class="sm:col-span-2 px-3.5 py-2.5 rounded-xl bg-evergreen-950 border border-gold-500/30 text-xs sm:text-sm text-stone-100 placeholder-stone-500 focus:outline-none focus:border-gold-400" />
+          <input id="new-movie-vibe" type="text" placeholder="Vibe (e.g., Black Comedy)" class="sm:col-span-3 px-3.5 py-2.5 rounded-xl bg-evergreen-950 border border-gold-500/30 text-xs sm:text-sm text-stone-100 placeholder-stone-500 focus:outline-none focus:border-gold-400" />
+          <select id="new-movie-minday" title="Earliest Unlock Date" class="sm:col-span-3 px-3 py-2.5 rounded-xl bg-evergreen-950 border border-gold-500/30 text-xs sm:text-sm text-stone-200 focus:outline-none focus:border-gold-400">
+            <option value="1">Unlock: Any Day (Dec 1+)</option>
+            <option value="2">Unlock: Dec 2+</option>
+            <option value="3">Unlock: Dec 3+</option>
+            <option value="10">Unlock: Dec 10+</option>
+            <option value="15">Unlock: Dec 15+</option>
+            <option value="20">Unlock: Dec 20+</option>
+            <option value="24">Unlock: Dec 24+ (Christmas Eve)</option>
+            <option value="25">Unlock: Dec 25+ (Christmas Day)</option>
+          </select>
+        </div>
+        <div class="mt-2.5 flex flex-col sm:flex-row gap-2.5">
+          <input id="new-movie-note" type="text" placeholder="Short description or streaming note (optional)" class="flex-1 px-3.5 py-2 rounded-xl bg-evergreen-950 border border-gold-500/30 text-xs sm:text-sm text-stone-100 placeholder-stone-500 focus:outline-none focus:border-gold-400" />
+          <button type="submit" class="px-5 py-2.5 rounded-xl bg-gradient-to-r from-gold-500 to-gold-600 hover:from-gold-400 hover:to-gold-500 text-evergreen-950 font-bold text-xs sm:text-sm shadow transition cursor-pointer whitespace-nowrap">
+            + Add Movie
+          </button>
+        </div>
+      </form>
+
+      <!-- Toolbar: Search, Export/Import JSON, Reset to Original 31 -->
+      <div class="px-6 py-3 bg-evergreen-900 border-b border-gold-500/20 flex flex-wrap items-center justify-between gap-2.5">
+        <input id="master-search-input" type="text" placeholder="Search master list..." class="w-full sm:w-64 px-3.5 py-2 rounded-xl bg-evergreen-950 border border-gold-500/30 text-xs sm:text-sm text-stone-100 placeholder-stone-500 focus:outline-none focus:border-gold-400" />
+
+        <div class="flex flex-wrap items-center gap-2">
+          <button id="export-json-btn" type="button" class="px-3 py-2 rounded-xl bg-evergreen-950 hover:bg-evergreen-800 border border-gold-500/30 text-gold-300 text-xs font-medium transition cursor-pointer">
+            ↓ Export Full Backup
+          </button>
+          <label class="px-3 py-2 rounded-xl bg-evergreen-950 hover:bg-evergreen-800 border border-gold-500/30 text-gold-300 text-xs font-medium transition cursor-pointer">
+            ↑ Import Backup
+            <input id="import-json-input" type="file" accept=".json,application/json" class="hidden" />
+          </label>
+          <button id="restore-original-btn" type="button" class="px-3 py-2 rounded-xl bg-cranberry-800/80 hover:bg-cranberry-700 border border-cranberry-600/50 text-stone-100 text-xs font-semibold transition cursor-pointer">
+            Restore Original 31
+          </button>
+        </div>
+      </div>
+
+      <!-- Editable Master Movie List Container -->
+      <div id="master-list-container" class="p-4 sm:p-6 overflow-y-auto space-y-2.5 flex-1">
+        <!-- Populated dynamically via JS -->
+      </div>
+    </div>
+  </div>
+
+  <!-- ===================================================================== -->
+  <!-- MODAL 3: CUSTOM CONFIRMATION DIALOG (NO alert/confirm)                -->
+  <!-- ===================================================================== -->
+  <div id="confirm-modal" class="fixed inset-0 z-50 hidden items-center justify-center p-4 bg-black/80 backdrop-blur-sm" role="dialog" aria-modal="true" aria-labelledby="confirm-title">
+    <div class="w-full max-w-md bg-evergreen-900 border-2 border-cranberry-600/70 rounded-3xl p-6 shadow-2xl">
+      <div class="w-12 h-12 rounded-2xl bg-cranberry-800/60 border border-cranberry-500/40 flex items-center justify-center text-gold-300 text-xl mb-4">
+        ❄
+      </div>
+      <h3 id="confirm-title" class="font-serif text-2xl font-bold text-stone-100 mb-2">
+        Reset Advent Calendar?
+      </h3>
+      <p id="confirm-message" class="text-sm text-stone-300 leading-relaxed mb-6">
+        This will close all 31 doors, clear your watched checkmarks, and return all 31 movies to the randomizer pool.
+      </p>
+      <div class="flex items-center justify-end gap-3">
+        <button id="confirm-cancel-btn" type="button" class="px-4 py-2.5 rounded-xl bg-evergreen-800 hover:bg-evergreen-700 text-stone-200 text-sm font-medium transition cursor-pointer">
+          Keep Progress
+        </button>
+        <button id="confirm-proceed-btn" type="button" class="px-5 py-2.5 rounded-xl bg-cranberry-700 hover:bg-cranberry-600 text-white text-sm font-semibold shadow-md transition cursor-pointer">
+          Yes, Reset All
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ===================================================================== -->
+  <!-- TOAST NOTIFICATION BANNER                                             -->
+  <!-- ===================================================================== -->
+  <div id="toast-banner" class="fixed bottom-5 left-1/2 -translate-x-1/2 z-50 pointer-events-none opacity-0 translate-y-4 transition-all duration-300">
+    <div class="px-5 py-3 rounded-2xl bg-evergreen-950/95 border border-gold-500/60 text-gold-300 text-xs sm:text-sm font-medium shadow-2xl flex items-center gap-2.5">
+      <span>✦</span>
+      <span id="toast-message">Notification</span>
+    </div>
+  </div>
+
+  <script>
+    /**
+     * =========================================================================
+     * 1. DEFAULT 31-MOVIE DATASET WITH RELEASE-DATE GUARDRAILS
+     * =========================================================================
+     */
+    const DEFAULT_MOVIES = [
+      { id: 1, title: "Die Hard", year: "1988", vibe: "80s Action", note: "Nakatomi Plaza Christmas Eve siege.", minDay: 1 },
+      { id: 2, title: "Lethal Weapon", year: "1987", vibe: "80s Action", note: "Riggs & Murtaugh holiday buddy-cop classic.", minDay: 1 },
+      { id: 3, title: "Violent Night", year: "2022", vibe: "Action / Dark Comedy", note: "David Harbour's hammer-swinging Santa.", minDay: 1 },
+      { id: 4, title: "Rudolph / Santa Claus Is Comin' to Town", year: "1964/1970", vibe: "Classic Stop-Motion", note: "Rankin/Bass holiday stop-motion double/choice.", minDay: 1 },
+      { id: 5, title: "The Nightmare Before Christmas", year: "1993", vibe: "Stop-Motion / Gothic Fantasy", note: "Jack Skellington takes over Christmas.", minDay: 1 },
+      { id: 6, title: "Home Alone", year: "1990", vibe: "Family Slapstick", note: "Kevin McCallister defends the house.", minDay: 1 },
+      { id: 7, title: "Home Alone 2: Lost in New York", year: "1992", vibe: "Family Slapstick", note: "Lost in NYC with the Sticky Bandits.", minDay: 1 },
+      { id: 8, title: "Love Actually", year: "2003", vibe: "Ensemble Rom-Com", note: "Intertwined London holiday love stories.", minDay: 1 },
+      { id: 9, title: "Kiss Kiss Bang Bang", year: "2005", vibe: "Action / Noir Comedy", note: "Shane Black's cynical LA Christmas mystery.", minDay: 1 },
+      { id: 10, title: "The Long Kiss Goodnight", year: "1996", vibe: "Action / Thriller", note: "Snowbound amnesiac assassin action.", minDay: 1 },
+      { id: 11, title: "Gremlins", year: "1984", vibe: "Dark Comedy / Creature Feature", note: "Don't feed them after midnight.", minDay: 1 },
+      { id: 12, title: "Rare Exports: A Christmas Tale", year: "2010", vibe: "Dark Fantasy / Horror-Comedy", note: "Finnish feral Santa excavation.", minDay: 1 },
+      { id: 13, title: "Klaus", year: "2019", vibe: "Animated", note: "2D/3D-lit cynical postman & Santa origin story.", minDay: 1 },
+      { id: 14, title: "A Year Without a Santa Claus", year: "1974", vibe: "Classic Stop-Motion", note: "Heat Miser & Snow Miser Rankin/Bass classic.", minDay: 1 },
+      { id: 15, title: "National Lampoon's Christmas Vacation", year: "1989", vibe: "Slapstick Comedy", note: "Clark Griswold's family holiday meltdown.", minDay: 1 },
+      { id: 16, title: "Scrooged", year: "1988", vibe: "Cynical Comedy", note: "Bill Murray's sharp 80s Dickens update.", minDay: 1 },
+      { id: 17, title: "The Holiday", year: "2006", vibe: "Ensemble Rom-Com", note: "Transatlantic Christmas house swap.", minDay: 1 },
+      { id: 18, title: "Krampus", year: "2015", vibe: "Horror-Comedy", note: "Alpine holiday demon visits a dysfunctional family.", minDay: 1 },
+      { id: 19, title: "Jingle All the Way", year: "1996", vibe: "90s Family Comedy", note: "Arnold's frantic hunt for a Turbo-Man doll.", minDay: 1 },
+      { id: 20, title: "Violent Night 2", year: "2026", vibe: "Action / Dark Comedy", note: "In cinemas Dec 3 — Santa & Mrs. Claus vs. a crime boss.", minDay: 3 },
+      { id: 21, title: "The Man with the Bag", year: "2026", vibe: "Action-Comedy", note: "Prime Video Dec 2 — Arnold as Santa teaming up with a thief.", minDay: 2 },
+      { id: 22, title: "Die Hard 2", year: "1990", vibe: "90s Action", note: "Dulles Airport snowstorm siege.", minDay: 1 },
+      { id: 23, title: "Trading Places", year: "1983", vibe: "80s Comedy", note: "Wall Street bet between Thanksgiving and New Year's.", minDay: 1 },
+      { id: 24, title: "Elf", year: "2003", vibe: "Classic Comedy", note: "Buddy the Elf hits New York City.", minDay: 1 },
+      { id: 25, title: "The Muppet Christmas Carol", year: "1992", vibe: "Family Classic", note: "Michael Caine plays Scrooge straight with the Muppets.", minDay: 1 },
+      { id: 26, title: "How the Grinch Stole Christmas", year: "2000", vibe: "Live-Action Comedy", note: "Jim Carrey's maximalist Whoville heist.", minDay: 1 },
+      { id: 27, title: "Office Christmas Party", year: "2016", vibe: "Ensemble Comedy", note: "Out-of-control corporate holiday bash.", minDay: 1 },
+      { id: 28, title: "Black Christmas", year: "1974", vibe: "Classic Slasher", note: "The original sorority house holiday slasher.", minDay: 1 },
+      { id: 29, title: "The Night Before", year: "2015", vibe: "Buddy Comedy", note: "Annual NYC Christmas Eve bender.", minDay: 1 },
+      { id: 30, title: "It's a Wonderful Life", year: "1946", vibe: "Classic Drama", note: "George Bailey's Christmas Eve reckoning.", minDay: 1 },
+      { id: 31, title: "The Santa Clause", year: "1994", vibe: "90s Family Comedy", note: "Tim Allen accidentally inherits the red suit.", minDay: 1 }
+    ];
+
+    const STORAGE_KEY = "december_movie_advent_v2";
+    const IDB_DB_NAME = "DecemberMovieAdventDB";
+    const IDB_STORE_NAME = "calendarState";
+    const WINDOW_NAME_PREFIX = "DEC_ADVENT_STATE::";
+
+    /**
+     * =========================================================================
+     * 2. MULTI-LAYER PERSISTENCE (URL HASH + INDEXEDDB + LOCALSTORAGE + WINDOW.NAME)
+     * =========================================================================
+     */
+    let state = {
+      // Editable master list of movies
+      movies: DEFAULT_MOVIES.map(m => ({ ...m })),
+      // assignments: { [dayNumber (1..31)]: { movieId: number, watched: boolean } }
+      assignments: {},
+      soundEnabled: true
+    };
+
+    let activeModalDay = null;
+    let editingMovieId = null;
+    let pendingConfirmAction = null;
+    let toastTimeout = null;
+    let isLocalStorageBlocked = false;
+
+    // Compact UTF-8 safe Base64URL encoder/decoder for #s= hash state
+    function encodeStateToHash(targetState) {
+      try {
+        // Check if movie list matches DEFAULT_MOVIES exactly so we only store delta when customized
+        const isDefaultMovies =
+          targetState.movies.length === DEFAULT_MOVIES.length &&
+          targetState.movies.every((m, idx) => {
+            const d = DEFAULT_MOVIES[idx];
+            return (
+              m.id === d.id &&
+              m.title === d.title &&
+              m.year === d.year &&
+              m.vibe === d.vibe &&
+              m.note === d.note &&
+              (m.minDay || 1) === (d.minDay || 1)
+            );
+          });
+
+        // Compact tuple array for assignments: [day, movieId, watched(1|0)]
+        const compactAssignments = Object.entries(targetState.assignments || {}).map(([dayStr, entry]) => [
+          Number(dayStr),
+          entry.movieId,
+          entry.watched ? 1 : 0
+        ]);
+
+        const payload = {
+          v: 2,
+          a: compactAssignments,
+          s: targetState.soundEnabled ? 1 : 0
+        };
+
+        if (!isDefaultMovies) {
+          payload.m = targetState.movies.map(m => [
+            m.id,
+            m.title,
+            m.year,
+            m.vibe,
+            m.note,
+            m.minDay || 1
+          ]);
+        }
+
+        const jsonStr = JSON.stringify(payload);
+        const bytes = new TextEncoder().encode(jsonStr);
+        let binary = "";
+        for (let i = 0; i < bytes.length; i++) {
+          binary += String.fromCharCode(bytes[i]);
+        }
+        return btoa(binary).replace(/\+/g, "-").replace(/\//g, "_").replace(/=+$/, "");
+      } catch (err) {
+        console.warn("Hash encoding failed:", err);
+        return "";
+      }
+    }
+
+    function decodeStateFromHash(hashStr) {
+      try {
+        const clean = hashStr.replace(/^#/, "");
+        const match = clean.match(/(?:^|&)s=([A-Za-z0-9\-_]+)/);
+        if (!match) return null;
+
+        let b64 = match[1].replace(/-/g, "+").replace(/_/g, "/");
+        while (b64.length % 4) b64 += "=";
+
+        const binary = atob(b64);
+        const bytes = new Uint8Array(binary.length);
+        for (let i = 0; i < binary.length; i++) {
+          bytes[i] = binary.charCodeAt(i);
+        }
+        const jsonStr = new TextDecoder().decode(bytes);
+        const parsed = JSON.parse(jsonStr);
+
+        if (!parsed || typeof parsed !== "object") return null;
+
+        const restoredMovies = Array.isArray(parsed.m)
+          ? parsed.m.map((arr, idx) => ({
+              id: Number(arr[0]) || idx + 1,
+              title: String(arr[1] || "Untitled"),
+              year: String(arr[2] || "Classic"),
+              vibe: String(arr[3] || "Holiday Feature"),
+              note: String(arr[4] || ""),
+              minDay: Math.min(31, Math.max(1, Number(arr[5]) || 1))
+            }))
+          : DEFAULT_MOVIES.map(m => ({ ...m }));
+
+        const restoredAssignments = {};
+        if (Array.isArray(parsed.a)) {
+          for (const tuple of parsed.a) {
+            const day = Number(tuple[0]);
+            const movieId = Number(tuple[1]);
+            const watched = Boolean(tuple[2]);
+            if (day >= 1 && day <= 31 && movieId) {
+              restoredAssignments[day] = { movieId, watched };
+            }
+          }
+        }
+
+        return {
+          movies: restoredMovies,
+          assignments: restoredAssignments,
+          soundEnabled: parsed.s !== 0
+        };
+      } catch (err) {
+        console.warn("Hash decoding failed:", err);
+        return null;
+      }
+    }
+
+    function syncUrlHash() {
+      try {
+        const encoded = encodeStateToHash(state);
+        if (!encoded) return;
+        const newHash = `#s=${encoded}`;
+        if (window.location.hash !== newHash) {
+          if (window.history && typeof window.history.replaceState === "function") {
+            window.history.replaceState(null, "", newHash);
+          } else {
+            window.location.hash = newHash;
+          }
+        }
+      } catch (err) {
+        // Sandboxed iframes with opaque origins may block replaceState; fall back to location.hash
+        try {
+          const encoded = encodeStateToHash(state);
+          if (encoded) window.location.hash = `#s=${encoded}`;
+        } catch (e) {
+          // Ignore if completely locked
+        }
+      }
+    }
+
+    // IndexedDB helpers for resilient mobile WebView persistence
+    function writeToIndexedDB(snapshot) {
+      try {
+        if (!("indexedDB" in window)) return;
+        const req = indexedDB.open(IDB_DB_NAME, 1);
+        req.onupgradeneeded = (e) => {
+          const db = e.target.result;
+          if (!db.objectStoreNames.contains(IDB_STORE_NAME)) {
+            db.createObjectStore(IDB_STORE_NAME);
+          }
+        };
+        req.onsuccess = (e) => {
+          try {
+            const db = e.target.result;
+            const tx = db.transaction(IDB_STORE_NAME, "readwrite");
+            tx.objectStore(IDB_STORE_NAME).put(snapshot, STORAGE_KEY);
+          } catch (innerErr) {
+            // Ignore private mode IDB write errors
+          }
+        };
+      } catch (err) {
+        // Ignore IDB errors
+      }
+    }
+
+    function readFromIndexedDB() {
+      return new Promise((resolve) => {
+        try {
+          if (!("indexedDB" in window)) return resolve(null);
+          const req = indexedDB.open(IDB_DB_NAME, 1);
+          req.onupgradeneeded = (e) => {
+            const db = e.target.result;
+            if (!db.objectStoreNames.contains(IDB_STORE_NAME)) {
+              db.createObjectStore(IDB_STORE_NAME);
+            }
+          };
+          req.onsuccess = (e) => {
+            try {
+              const db = e.target.result;
+              const tx = db.transaction(IDB_STORE_NAME, "readonly");
+              const getReq = tx.objectStore(IDB_STORE_NAME).get(STORAGE_KEY);
+              getReq.onsuccess = () => resolve(getReq.result || null);
+              getReq.onerror = () => resolve(null);
+            } catch (innerErr) {
+              resolve(null);
+            }
+          };
+          req.onerror = () => resolve(null);
+        } catch (err) {
+          resolve(null);
+        }
+      });
+    }
+
+    function sanitizeAndApplyLoadedState(candidate) {
+      if (!candidate || typeof candidate !== "object") return false;
+      if (Array.isArray(candidate.movies) && candidate.movies.length > 0) {
+        state.movies = candidate.movies;
+      }
+      if (candidate.assignments && typeof candidate.assignments === "object") {
+        state.assignments = candidate.assignments;
+        const validIds = new Set(state.movies.map(m => m.id));
+        for (const [dayStr, entry] of Object.entries(state.assignments)) {
+          if (!entry || !validIds.has(entry.movieId)) {
+            delete state.assignments[dayStr];
+          }
+        }
+      }
+      if (typeof candidate.soundEnabled === "boolean") {
+        state.soundEnabled = candidate.soundEnabled;
+      }
+      return true;
+    }
+
+    async function loadState() {
+      // 1. Highest priority: URL Hash (#s=...) so shared links & refreshes always restore exact state
+      const fromHash = decodeStateFromHash(window.location.hash);
+      if (fromHash && sanitizeAndApplyLoadedState(fromHash)) {
+        saveState();
+        return;
+      }
+
+      // 2. Second priority: localStorage
+      let loadedFromLocal = false;
+      try {
+        const testKey = "__advent_storage_test__";
+        localStorage.setItem(testKey, "1");
+        localStorage.removeItem(testKey);
+
+        const raw = localStorage.getItem(STORAGE_KEY) || localStorage.getItem("december_movie_advent_v1");
+        if (raw) {
+          const parsed = JSON.parse(raw);
+          loadedFromLocal = sanitizeAndApplyLoadedState(parsed);
+        }
+      } catch (err) {
+        isLocalStorageBlocked = true;
+        console.warn("localStorage unavailable or blocked:", err);
+      }
+
+      // 3. Third priority: window.name (survives reloads within the same tab even when storage is blocked)
+      if (!loadedFromLocal) {
+        try {
+          if (typeof window.name === "string" && window.name.startsWith(WINDOW_NAME_PREFIX)) {
+            const parsedName = JSON.parse(window.name.slice(WINDOW_NAME_PREFIX.length));
+            loadedFromLocal = sanitizeAndApplyLoadedState(parsedName);
+          }
+        } catch (err) {
+          // Ignore window.name parse issues
+        }
+      }
+
+      // 4. Fourth priority: IndexedDB asynchronous fallback
+      if (!loadedFromLocal) {
+        const fromIdb = await readFromIndexedDB();
+        if (fromIdb) {
+          sanitizeAndApplyLoadedState(fromIdb);
+        }
+      }
+
+      // Always keep URL hash in sync once loaded if any doors are open or movies customized
+      if (Object.keys(state.assignments).length > 0 || state.movies.length !== DEFAULT_MOVIES.length) {
+        syncUrlHash();
+      }
+    }
+
+    function saveState() {
+      const serialized = JSON.stringify(state);
+
+      // Layer 1: URL Hash (#s=...)
+      syncUrlHash();
+
+      // Layer 2: localStorage
+      try {
+        localStorage.setItem(STORAGE_KEY, serialized);
+      } catch (err) {
+        isLocalStorageBlocked = true;
+      }
+
+      // Layer 3: window.name (tab-level refresh survival)
+      try {
+        window.name = WINDOW_NAME_PREFIX + serialized;
+      } catch (err) {
+        // Ignore if cross-origin restricted
+      }
+
+      // Layer 4: IndexedDB
+      writeToIndexedDB(JSON.parse(serialized));
+    }
+
+    function detectInAppBrowserAndWarn() {
+      const ua = navigator.userAgent || navigator.vendor || "";
+      const isInApp = /FBAN|FBAV|FB_IAB|FBIOS|Instagram|musical_ly|trill_|Snapchat|Discord|Line\/|MicroMessenger|Twitter|LinkedInApp/i.test(ua);
+
+      if (isInApp || isLocalStorageBlocked) {
+        const banner = document.getElementById("storage-warning-banner");
+        const titleEl = document.getElementById("storage-warning-title");
+        const bodyEl = document.getElementById("storage-warning-body");
+
+        if (isInApp) {
+          titleEl.textContent = "In-App Browser Detected — Protect Your Progress";
+          bodyEl.innerHTML =
+            `Social apps (Messenger, Instagram, Discord, TikTok) clear data when closed. Tap <span class="font-bold text-gold-300">•••</span> and choose <span class="font-bold text-white">"Open in Safari / Chrome"</span>, or tap <span class="font-bold text-gold-300">Copy Save Link</span> below to keep your days safe.`;
+        } else {
+          titleEl.textContent = "Private / Restricted Browser Storage Detected";
+          bodyEl.innerHTML =
+            `Your browser is blocking local storage. Your progress is currently saved in the <span class="font-bold text-white">page URL</span>—tap <span class="font-bold text-gold-300">Copy Save Link</span> or bookmark this page so you never lose your opened doors.`;
+        }
+
+        banner.classList.remove("hidden");
+      }
+    }
+
+    function copySaveLinkToClipboard() {
+      syncUrlHash();
+      const shareUrl = window.location.href;
+
+      // Use fallback textarea + execCommand('copy') for universal iFrame & mobile WebView support
+      try {
+        const tempInput = document.createElement("textarea");
+        tempInput.value = shareUrl;
+        tempInput.setAttribute("readonly", "");
+        tempInput.style.position = "fixed";
+        tempInput.style.opacity = "0";
+        document.body.appendChild(tempInput);
+        tempInput.select();
+        tempInput.setSelectionRange(0, 99999);
+        const copied = document.execCommand("copy");
+        document.body.removeChild(tempInput);
+
+        if (copied) {
+          showToast("Save Link copied! Bookmark or paste it to restore your progress anywhere.");
+          return;
+        }
+      } catch (err) {
+        // Fall through to navigator.clipboard if needed
+      }
+
+      if (navigator.clipboard && navigator.clipboard.writeText) {
+        navigator.clipboard.writeText(shareUrl)
+          .then(() => showToast("Save Link copied! Bookmark or paste it to restore your progress anywhere."))
+          .catch(() => showToast("Bookmark this page URL to save your progress!"));
+      } else {
+        showToast("Bookmark this page URL to save your progress!");
+      }
+    }
+
+    function saveState() {
+      try {
+        localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+      } catch (err) {
+        console.warn("Could not persist calendar state:", err);
+      }
+    }
+
+    function escapeHtml(str) {
+      return String(str ?? "")
+        .replace(/&/g, "&amp;")
+        .replace(/</g, "&lt;")
+        .replace(/>/g, "&gt;")
+        .replace(/"/g, "&quot;")
+        .replace(/'/g, "&#039;");
+    }
+
+    /**
+     * =========================================================================
+     * 3. SMART RANDOMIZER & RELEASE-DATE GUARDRAILS
+     * =========================================================================
+     */
+    function getAssignedMovieIds(excludeDay = null) {
+      const ids = new Set();
+      for (const [dayStr, entry] of Object.entries(state.assignments)) {
+        if (excludeDay !== null && Number(dayStr) === Number(excludeDay)) continue;
+        if (entry && entry.movieId) {
+          ids.add(entry.movieId);
+        }
+      }
+      return ids;
+    }
+
+    function getEligibleMoviesForDay(day, excludeMovieId = null) {
+      const usedIds = getAssignedMovieIds(day);
+      return state.movies.filter(movie => {
+        if (usedIds.has(movie.id)) return false;
+        if (excludeMovieId !== null && movie.id === excludeMovieId) return false;
+        // Release-date guardrail: e.g. Dec 2+ for The Man with the Bag, Dec 3+ for Violent Night 2
+        if (day < (movie.minDay || 1)) return false;
+        return true;
+      });
+    }
+
+    function drawMovieForDay(day, excludeMovieId = null) {
+      let eligible = getEligibleMoviesForDay(day, excludeMovieId);
+
+      if (eligible.length === 0 && excludeMovieId !== null) {
+        eligible = getEligibleMoviesForDay(day, null);
+      }
+
+      if (eligible.length === 0) return null;
+
+      const randomIndex = Math.floor(Math.random() * eligible.length);
+      return eligible[randomIndex];
+    }
+
+    /**
+     * =========================================================================
+     * 4. FESTIVE AUDIO FEEDBACK (TONE.JS)
+     * =========================================================================
+     */
+    let synth = null;
+    async function playFestiveChime(type = "reveal") {
+      if (!state.soundEnabled || typeof Tone === "undefined") return;
+      try {
+        if (Tone.context.state !== "running") {
+          await Tone.start();
+        }
+        if (!synth) {
+          synth = new Tone.PolySynth(Tone.Synth, {
+            oscillator: { type: "triangle" },
+            envelope: { attack: 0.02, decay: 0.25, sustain: 0.1, release: 0.8 }
+          }).toDestination();
+          synth.volume.value = -12;
+        }
+        const now = Tone.now();
+        if (type === "reveal") {
+          synth.triggerAttackRelease(["E5", "G#5", "B5"], "8n", now);
+          synth.triggerAttackRelease(["E6"], "4n", now + 0.14);
+        } else if (type === "watch") {
+          synth.triggerAttackRelease(["C5", "E5", "G5"], "16n", now);
+        } else if (type === "reroll") {
+          synth.triggerAttackRelease(["D5", "A4", "F#5"], "16n", now);
+        }
+      } catch (e) {
+        // Ignore audio errors if blocked by browser autoplay policy
+      }
+    }
+
+    /**
+     * =========================================================================
+     * 5. DATE HELPERS (MELBOURNE / LOCAL CURRENT DATE)
+     * =========================================================================
+     */
+    function getCurrentDecemberDay() {
+      const now = new Date();
+      // Month is 0-indexed (11 = December)
+      if (now.getMonth() === 11) {
+        return now.getDate();
+      }
+      // If previewed in late November (e.g. Nov 30), highlight Day 1 as "Up Next"
+      return 1;
+    }
+
+    function updateTodayBadge() {
+      const now = new Date();
+      const badge = document.getElementById("today-badge-text");
+      if (now.getMonth() === 11) {
+        badge.textContent = `Today: Dec ${now.getDate()}`;
+      } else {
+        badge.textContent = `Ready for Dec 1`;
+      }
+    }
+
+    /**
+     * =========================================================================
+     * 6. UI RENDERING: GRID & DASHBOARD
+     * =========================================================================
+     */
+    function renderDashboard() {
+      const entries = Object.values(state.assignments);
+      const revealedCount = entries.length;
+      const watchedCount = entries.filter(e => e.watched).length;
+      const totalMovies = state.movies.length;
+      const assignedIds = getAssignedMovieIds();
+      const remainingCount = state.movies.filter(m => !assignedIds.has(m.id)).length;
+
+      document.getElementById("revealed-count").textContent = revealedCount;
+      document.getElementById("watched-count").textContent = watchedCount;
+      document.getElementById("total-movies-badge").textContent = totalMovies;
+      document.getElementById("master-btn-count").textContent = totalMovies;
+      document.getElementById("pool-btn-count").textContent = remainingCount;
+      document.getElementById("pool-modal-count").textContent = remainingCount;
+
+      const ratioBadge = document.getElementById("master-modal-ratio-badge");
+      if (ratioBadge) {
+        ratioBadge.textContent = `${totalMovies} / 31 Days`;
+        ratioBadge.className = totalMovies < 31
+          ? "px-2.5 py-0.5 rounded-full bg-cranberry-800 border border-cranberry-500/60 text-gold-300 text-xs font-bold"
+          : "px-2.5 py-0.5 rounded-full bg-gold-500/20 border border-gold-500/40 text-gold-300 text-xs font-bold";
+      }
+
+      const warningBanner = document.getElementById("short-pool-warning");
+      if (totalMovies < 31) {
+        document.getElementById("short-pool-warning-text").textContent =
+          `Your master list currently has ${totalMovies} movie${totalMovies === 1 ? "" : "s"} (${31 - totalMovies} short of 31 days).`;
+        warningBanner.classList.remove("hidden");
+      } else {
+        warningBanner.classList.add("hidden");
+      }
+
+      const pct = Math.min(100, Math.round((revealedCount / 31) * 100));
+      document.getElementById("progress-bar-fill").style.width = `${pct}%`;
+
+      // Sound button UI
+      document.getElementById("sound-icon").textContent = state.soundEnabled ? "🔊" : "🔇";
+      document.getElementById("sound-label").textContent = state.soundEnabled ? "Sound On" : "Muted";
+    }
+
+    function renderCalendarGrid() {
+      const grid = document.getElementById("calendar-grid");
+      grid.innerHTML = "";
+      const highlightDay = getCurrentDecemberDay();
+
+      for (let day = 1; day <= 31; day++) {
+        const assignment = state.assignments[day];
+        const isOpen = Boolean(assignment);
+        const movie = isOpen ? state.movies.find(m => m.id === assignment.movieId) : null;
+        const isWatched = isOpen && assignment.watched;
+        const isToday = day === highlightDay;
+
+        const isCranberryDoor = (day % 3 === 0 || day === 24 || day === 25 || day === 31);
+
+        const cardWrapper = document.createElement("div");
+        cardWrapper.className = `door-scene relative h-36 sm:h-40 rounded-2xl select-none cursor-pointer group ${isOpen ? "is-open" : ""}`;
+        cardWrapper.setAttribute("role", "button");
+        cardWrapper.setAttribute("tabindex", "0");
+        cardWrapper.setAttribute(
+          "aria-label",
+          isOpen && movie
+            ? `December ${day}: ${movie.title} (${isWatched ? "Watched" : "Unwatched"})`
+            : `December ${day}: Closed door. Tap to reveal movie.`
+        );
+
+        const todayBorderClass = isToday
+          ? "ring-2 ring-gold-400 ring-offset-2 ring-offset-evergreen-950 shadow-gold-glow"
+          : "";
+
+        // 1. INTERIOR REVEALED CARD
+        const interiorHtml = `
+          <div class="absolute inset-0 rounded-2xl p-3 sm:p-3.5 flex flex-col justify-between bg-gradient-to-br from-evergreen-800 via-evergreen-900 to-charcoal-900 border ${isWatched ? "border-emerald-400/70" : "border-gold-500/50"} shadow-inner overflow-hidden transition-transform duration-200 group-hover:scale-[1.02] ${todayBorderClass}">
+            <div class="flex items-center justify-between gap-1">
+              <span class="text-xs font-serif font-bold text-gold-400">Dec ${day}</span>
+              ${
+                isWatched
+                  ? `<span class="px-1.5 py-0.5 rounded-md bg-emerald-500/20 border border-emerald-400/40 text-emerald-300 text-[10px] font-bold uppercase tracking-wider">✓ Watched</span>`
+                  : `<span class="text-[10px] text-stone-400 font-medium">${movie ? escapeHtml(movie.year) : ""}</span>`
+              }
+            </div>
+
+            <div class="my-auto py-1">
+              <h3 class="font-serif font-bold text-xs sm:text-sm text-stone-100 leading-snug line-clamp-2">
+                ${movie ? escapeHtml(movie.title) : ""}
+              </h3>
+              <p class="text-[10px] text-gold-300/80 truncate mt-0.5">
+                ${movie ? escapeHtml(movie.vibe) : ""}
+              </p>
+            </div>
+
+            <div class="flex items-center justify-between text-[10px] text-stone-400 pt-1 border-t border-gold-500/15">
+              <span>Tap to edit/swap</span>
+              <span class="text-gold-400 group-hover:translate-x-0.5 transition-transform">→</span>
+            </div>
+          </div>
+        `;
+
+        // 2. EXTERIOR CLOSED ADVENT DOOR LEAF
+        const doorLeafHtml = `
+          <div class="door-leaf absolute inset-0 rounded-2xl ${isCranberryDoor ? "door-pattern-cranberry border-gold-400/60" : "bg-evergreen-800 door-pattern border-gold-500/45"} border-2 shadow-door flex flex-col items-center justify-center p-3 transition-transform duration-200 group-hover:-translate-y-0.5 ${todayBorderClass}">
+            
+            <!-- Inner Decorative Gold Frame -->
+            <div class="absolute inset-2 rounded-xl border border-gold-500/25 pointer-events-none flex flex-col justify-between p-1.5">
+              <div class="flex justify-between text-[9px] text-gold-400/60">
+                <span>✦</span>
+                <span>✦</span>
+              </div>
+              <div class="flex justify-between text-[9px] text-gold-400/60">
+                <span>✦</span>
+                <span>✦</span>
+              </div>
+            </div>
+
+            ${
+              isToday
+                ? `<span class="mb-1 px-2 py-0.5 rounded-full bg-gold-400 text-evergreen-950 text-[9px] font-extrabold uppercase tracking-wider shadow-sm">Today</span>`
+                : `<span class="mb-0.5 text-[10px] uppercase tracking-widest text-gold-300/75 font-semibold">Dec</span>`
+            }
+
+            <span class="font-serif text-3xl sm:text-4xl font-extrabold text-transparent bg-clip-text bg-gradient-to-b from-gold-300 to-gold-500 drop-shadow">
+              ${day}
+            </span>
+
+            ${
+              day === 25
+                ? `<span class="mt-1 text-[10px] font-semibold text-gold-300 tracking-wide">★ Christmas ★</span>`
+                : day === 24
+                ? `<span class="mt-1 text-[10px] font-semibold text-gold-300 tracking-wide">Christmas Eve</span>`
+                : day === 31
+                ? `<span class="mt-1 text-[10px] font-semibold text-gold-300 tracking-wide">New Year's Eve</span>`
+                : `<span class="mt-1 text-[10px] text-stone-300/70 opacity-0 group-hover:opacity-100 transition-opacity">Open Door</span>`
+            }
+          </div>
+        `;
+
+        cardWrapper.innerHTML = interiorHtml + doorLeafHtml;
+
+        // Interaction: Click / Tap / Enter key
+        const handleActivate = () => handleDoorClick(day, cardWrapper);
+        cardWrapper.addEventListener("click", handleActivate);
+        cardWrapper.addEventListener("keydown", (e) => {
+          if (e.key === "Enter" || e.key === " ") {
+            e.preventDefault();
+            handleActivate();
+          }
+        });
+
+        grid.appendChild(cardWrapper);
+      }
+    }
+
+    /**
+     * =========================================================================
+     * 7. DOOR OPENING, MODAL DISPLAY, WATCHED & RE-ROLL / SWAP LOGIC
+     * =========================================================================
+     */
+    function handleDoorClick(day, cardElement) {
+      const existing = state.assignments[day];
+
+      if (!existing) {
+        const drawnMovie = drawMovieForDay(day);
+        if (!drawnMovie) {
+          showToast("No eligible unpicked movies left! Add more in Edit Master List.");
+          return;
+        }
+
+        state.assignments[day] = {
+          movieId: drawnMovie.id,
+          watched: false
+        };
+        saveState();
+        playFestiveChime("reveal");
+
+        if (cardElement) {
+          cardElement.classList.add("is-open");
+        }
+
+        renderDashboard();
+
+        setTimeout(() => {
+          renderCalendarGrid();
+          openMovieModal(day, true);
+        }, 520);
+      } else {
+        openMovieModal(day, false);
+      }
+    }
+
+    function openMovieModal(day, isFreshReveal = false) {
+      const assignment = state.assignments[day];
+      if (!assignment) return;
+
+      const movie = state.movies.find(m => m.id === assignment.movieId);
+      if (!movie) return;
+
+      activeModalDay = day;
+
+      document.getElementById("modal-day-badge").textContent = `December ${day}`;
+      document.getElementById("modal-movie-title").textContent = movie.title;
+      document.getElementById("modal-movie-year").textContent = movie.year || "Classic";
+      document.getElementById("modal-movie-vibe").textContent = movie.vibe || "Holiday Feature";
+      document.getElementById("modal-movie-note").textContent = movie.note ? `"${movie.note}"` : `"Selected for December ${day}."`;
+
+      const newBadge = document.getElementById("modal-new-badge");
+      if (isFreshReveal) {
+        newBadge.classList.remove("hidden");
+      } else {
+        newBadge.classList.add("hidden");
+      }
+
+      const guardrailTag = document.getElementById("modal-guardrail-tag");
+      if (movie.minDay > 1) {
+        guardrailTag.textContent = `Unlocks Dec ${movie.minDay}+`;
+        guardrailTag.classList.remove("hidden");
+      } else {
+        guardrailTag.classList.add("hidden");
+      }
+
+      updateModalWatchedButton(assignment.watched);
+
+      // Update Re-roll availability & populate Specific Swap Dropdown
+      const eligibleAlternatives = getEligibleMoviesForDay(day, movie.id);
+      const rerollBtn = document.getElementById("reroll-movie-btn");
+      const swapSelect = document.getElementById("manual-swap-select");
+      const swapBtn = document.getElementById("manual-swap-btn");
+
+      if (eligibleAlternatives.length === 0) {
+        rerollBtn.disabled = true;
+        rerollBtn.classList.add("opacity-50", "cursor-not-allowed");
+        swapSelect.disabled = true;
+        swapBtn.disabled = true;
+        swapBtn.classList.add("opacity-50", "cursor-not-allowed");
+        swapSelect.innerHTML = `<option value="">No other eligible films in pool</option>`;
+        document.getElementById("reroll-hint").textContent = "No other unpicked movies are eligible for this date.";
+      } else {
+        rerollBtn.disabled = false;
+        rerollBtn.classList.remove("opacity-50", "cursor-not-allowed");
+        swapSelect.disabled = false;
+        swapBtn.disabled = false;
+        swapBtn.classList.remove("opacity-50", "cursor-not-allowed");
+
+        const sortedAlts = [...eligibleAlternatives].sort((a, b) => a.title.localeCompare(b.title));
+        swapSelect.innerHTML =
+          `<option value="">Choose from ${sortedAlts.length} available film${sortedAlts.length === 1 ? "" : "s"}...</option>` +
+          sortedAlts.map(m => `<option value="${m.id}">${escapeHtml(m.title)} (${escapeHtml(m.year)})</option>`).join("");
+
+        document.getElementById("reroll-hint").textContent =
+          `Not in the mood tonight? Re-roll randomly or pick a specific film from the ${eligibleAlternatives.length} remaining.`;
+      }
+
+      const modal = document.getElementById("movie-modal");
+      const card = document.getElementById("movie-modal-card");
+      const shimmer = document.getElementById("modal-shimmer");
+
+      modal.classList.remove("hidden");
+      modal.classList.add("flex");
+
+      requestAnimationFrame(() => {
+        card.classList.remove("scale-95", "opacity-0");
+        card.classList.add("scale-100", "opacity-100");
+        if (isFreshReveal) {
+          shimmer.classList.remove("animate-shimmer");
+          void shimmer.offsetWidth;
+          shimmer.classList.add("animate-shimmer");
+        }
+      });
+    }
+
+    function closeMovieModal() {
+      const modal = document.getElementById("movie-modal");
+      const card = document.getElementById("movie-modal-card");
+      card.classList.remove("scale-100", "opacity-100");
+      card.classList.add("scale-95", "opacity-0");
+      setTimeout(() => {
+        modal.classList.add("hidden");
+        modal.classList.remove("flex");
+        activeModalDay = null;
+      }, 180);
+    }
+
+    function updateModalWatchedButton(isWatched) {
+      const btn = document.getElementById("toggle-watched-btn");
+      const icon = document.getElementById("watched-btn-icon");
+      const text = document.getElementById("watched-btn-text");
+
+      if (isWatched) {
+        btn.className = "flex-1 py-3.5 px-5 rounded-xl font-semibold text-sm transition flex items-center justify-center gap-2 border bg-emerald-600/90 hover:bg-emerald-500 border-emerald-400 text-white shadow-md cursor-pointer";
+        icon.textContent = "✓";
+        text.textContent = "Watched!";
+      } else {
+        btn.className = "flex-1 py-3.5 px-5 rounded-xl font-semibold text-sm transition flex items-center justify-center gap-2 border bg-gradient-to-r from-gold-500 to-gold-600 hover:from-gold-400 hover:to-gold-500 border-gold-300 text-evergreen-950 shadow-md cursor-pointer";
+        icon.textContent = "☐";
+        text.textContent = "Mark as Watched";
+      }
+    }
+
+    function handleToggleWatched() {
+      if (activeModalDay === null || !state.assignments[activeModalDay]) return;
+      const entry = state.assignments[activeModalDay];
+      entry.watched = !entry.watched;
+      saveState();
+      if (entry.watched) playFestiveChime("watch");
+
+      updateModalWatchedButton(entry.watched);
+      renderDashboard();
+      renderCalendarGrid();
+    }
+
+    function handleRerollMovie() {
+      if (activeModalDay === null || !state.assignments[activeModalDay]) return;
+      const currentMovieId = state.assignments[activeModalDay].movieId;
+      const nextMovie = drawMovieForDay(activeModalDay, currentMovieId);
+
+      if (!nextMovie) {
+        showToast("No other eligible movies left in the pool for this date.");
+        return;
+      }
+
+      state.assignments[activeModalDay] = {
+        movieId: nextMovie.id,
+        watched: false
+      };
+      saveState();
+      playFestiveChime("reroll");
+
+      renderDashboard();
+      renderCalendarGrid();
+      openMovieModal(activeModalDay, true);
+      showToast(`Swapped to "${nextMovie.title}"!`);
+    }
+
+    function handleSpecificSwap() {
+      if (activeModalDay === null || !state.assignments[activeModalDay]) return;
+      const selectEl = document.getElementById("manual-swap-select");
+      const chosenId = Number(selectEl.value);
+      if (!chosenId) {
+        showToast("Select a movie from the dropdown first.");
+        return;
+      }
+
+      const chosenMovie = state.movies.find(m => m.id === chosenId);
+      if (!chosenMovie || activeModalDay < (chosenMovie.minDay || 1)) return;
+
+      state.assignments[activeModalDay] = {
+        movieId: chosenMovie.id,
+        watched: false
+      };
+      saveState();
+      playFestiveChime("reroll");
+
+      renderDashboard();
+      renderCalendarGrid();
+      openMovieModal(activeModalDay, true);
+      showToast(`Swapped December ${activeModalDay} to "${chosenMovie.title}"!`);
+    }
+
+    /**
+     * =========================================================================
+     * 8. REMAINING POOL MODAL & MANUAL ASSIGNMENT
+     * =========================================================================
+     */
+    function openPoolModal() {
+      renderPoolList();
+      const modal = document.getElementById("pool-modal");
+      modal.classList.remove("hidden");
+      modal.classList.add("flex");
+    }
+
+    function closePoolModal() {
+      const modal = document.getElementById("pool-modal");
+      modal.classList.add("hidden");
+      modal.classList.remove("flex");
+    }
+
+    function getDayAssignedToMovie(movieId) {
+      for (const [dayStr, entry] of Object.entries(state.assignments)) {
+        if (entry && entry.movieId === movieId) {
+          return Number(dayStr);
+        }
+      }
+      return null;
+    }
+
+    function getAvailableDaysForMovie(movie) {
+      const days = [];
+      for (let d = (movie.minDay || 1); d <= 31; d++) {
+        if (!state.assignments[d]) {
+          days.push(d);
+        }
+      }
+      return days;
+    }
+
+    function renderPoolList() {
+      const container = document.getElementById("pool-list-container");
+      const query = document.getElementById("pool-search-input").value.trim().toLowerCase();
+      const filterMode = document.getElementById("pool-filter-select").value;
+
+      const filtered = state.movies.filter(movie => {
+        const assignedDay = getDayAssignedToMovie(movie.id);
+        if (filterMode === "unpicked" && assignedDay !== null) return false;
+        if (!query) return true;
+        return (
+          movie.title.toLowerCase().includes(query) ||
+          movie.year.toLowerCase().includes(query) ||
+          movie.vibe.toLowerCase().includes(query)
+        );
+      });
+
+      if (filtered.length === 0) {
+        container.innerHTML = `
+          <div class="text-center py-12 text-stone-400">
+            <p class="font-serif text-lg text-gold-300 mb-1">No matching movies found</p>
+            <p class="text-xs">Try clearing your search filter or switching to "All Films".</p>
+          </div>
+        `;
+        return;
+      }
+
+      container.innerHTML = filtered.map(movie => {
+        const assignedDay = getDayAssignedToMovie(movie.id);
+        const availableDays = getAvailableDaysForMovie(movie);
+
+        let actionHtml = "";
+        if (assignedDay !== null) {
+          const isWatched = state.assignments[assignedDay].watched;
+          actionHtml = `
+            <span class="px-3 py-1.5 rounded-xl bg-evergreen-950 border border-gold-500/30 text-gold-300 text-xs font-semibold whitespace-nowrap">
+              Dec ${assignedDay} ${isWatched ? "✓" : ""}
+            </span>
+          `;
+        } else if (availableDays.length > 0) {
+          const options = availableDays
+            .map(d => `<option value="${d}">Dec ${d}</option>`)
+            .join("");
+          actionHtml = `
+            <div class="flex items-center gap-2">
+              <select id="assign-select-${movie.id}" aria-label="Select date for ${escapeHtml(movie.title)}" class="px-2.5 py-2 rounded-xl bg-evergreen-950 border border-gold-500/30 text-xs text-stone-200 focus:outline-none focus:border-gold-400">
+                ${options}
+              </select>
+              <button type="button" data-assign-movie="${movie.id}" class="px-3 py-2 rounded-xl bg-gold-500 hover:bg-gold-400 text-evergreen-950 font-semibold text-xs transition whitespace-nowrap cursor-pointer">
+                Assign
+              </button>
+            </div>
+          `;
+        } else {
+          actionHtml = `<span class="text-xs text-stone-500">No eligible dates open</span>`;
+        }
+
+        return `
+          <div class="bg-evergreen-950/75 border border-gold-500/20 rounded-2xl p-3.5 sm:p-4 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+            <div class="min-w-0">
+              <div class="flex flex-wrap items-center gap-2">
+                <h4 class="font-serif font-bold text-base text-stone-100">${escapeHtml(movie.title)}</h4>
+                <span class="text-xs text-gold-400 font-semibold">(${escapeHtml(movie.year)})</span>
+                <span class="px-2 py-0.5 rounded-md bg-evergreen-800 text-emerald-200 text-[11px]">${escapeHtml(movie.vibe)}</span>
+                ${movie.minDay > 1 ? `<span class="px-2 py-0.5 rounded-md bg-cranberry-800/70 text-gold-300 text-[10px] font-semibold">Dec ${movie.minDay}+ Only</span>` : ""}
+              </div>
+              <p class="text-xs text-stone-400 mt-1">${escapeHtml(movie.note)}</p>
+            </div>
+            <div class="flex-shrink-0">
+              ${actionHtml}
+            </div>
+          </div>
+        `;
+      }).join("");
+
+      container.querySelectorAll("[data-assign-movie]").forEach(btn => {
+        btn.addEventListener("click", () => {
+          const movieId = Number(btn.getAttribute("data-assign-movie"));
+          const selectEl = document.getElementById(`assign-select-${movieId}`);
+          if (!selectEl) return;
+          const targetDay = Number(selectEl.value);
+          const movie = state.movies.find(m => m.id === movieId);
+
+          if (!movie || targetDay < (movie.minDay || 1)) return;
+
+          state.assignments[targetDay] = {
+            movieId: movie.id,
+            watched: false
+          };
+          saveState();
+          playFestiveChime("reveal");
+          renderDashboard();
+          renderCalendarGrid();
+          renderPoolList();
+          showToast(`Assigned "${movie.title}" to December ${targetDay}!`);
+        });
+      });
+    }
+
+    /**
+     * =========================================================================
+     * 8B. MASTER LIST CUSTOMIZATION (ADD, EDIT INLINE, DELETE, JSON, RESTORE)
+     * =========================================================================
+     */
+    function openMasterModal() {
+      editingMovieId = null;
+      renderMasterList();
+      const modal = document.getElementById("master-modal");
+      modal.classList.remove("hidden");
+      modal.classList.add("flex");
+    }
+
+    function closeMasterModal() {
+      editingMovieId = null;
+      const modal = document.getElementById("master-modal");
+      modal.classList.add("hidden");
+      modal.classList.remove("flex");
+    }
+
+    function renderMasterList() {
+      const container = document.getElementById("master-list-container");
+      const query = document.getElementById("master-search-input").value.trim().toLowerCase();
+
+      const filtered = state.movies.filter(movie => {
+        if (!query) return true;
+        return (
+          movie.title.toLowerCase().includes(query) ||
+          movie.year.toLowerCase().includes(query) ||
+          movie.vibe.toLowerCase().includes(query) ||
+          movie.note.toLowerCase().includes(query)
+        );
+      });
+
+      if (filtered.length === 0) {
+        container.innerHTML = `
+          <div class="text-center py-12 text-stone-400">
+            <p class="font-serif text-lg text-gold-300 mb-1">No movies match your search</p>
+            <p class="text-xs">Clear the search box above or add a new movie to your lineup.</p>
+          </div>
+        `;
+        return;
+      }
+
+      container.innerHTML = filtered.map((movie, idx) => {
+        const assignedDay = getDayAssignedToMovie(movie.id);
+        const isEditing = editingMovieId === movie.id;
+
+        if (isEditing) {
+          return `
+            <div class="bg-evergreen-800/90 border-2 border-gold-400 rounded-2xl p-4 space-y-3 shadow-lg">
+              <div class="flex items-center justify-between">
+                <span class="text-xs font-bold uppercase tracking-wider text-gold-300">Editing Film #${idx + 1}</span>
+                ${assignedDay !== null ? `<span class="text-[11px] text-emerald-300">Currently assigned to Dec ${assignedDay}</span>` : ""}
+              </div>
+              <div class="grid grid-cols-1 sm:grid-cols-12 gap-2.5">
+                <input id="edit-title-${movie.id}" type="text" value="${escapeHtml(movie.title)}" placeholder="Title" class="sm:col-span-5 px-3 py-2 rounded-xl bg-evergreen-950 border border-gold-500/40 text-xs sm:text-sm text-stone-100 focus:outline-none focus:border-gold-400" />
+                <input id="edit-year-${movie.id}" type="text" value="${escapeHtml(movie.year)}" placeholder="Year" class="sm:col-span-2 px-3 py-2 rounded-xl bg-evergreen-950 border border-gold-500/40 text-xs sm:text-sm text-stone-100 focus:outline-none focus:border-gold-400" />
+                <input id="edit-vibe-${movie.id}" type="text" value="${escapeHtml(movie.vibe)}" placeholder="Vibe" class="sm:col-span-3 px-3 py-2 rounded-xl bg-evergreen-950 border border-gold-500/40 text-xs sm:text-sm text-stone-100 focus:outline-none focus:border-gold-400" />
+                <select id="edit-minday-${movie.id}" class="sm:col-span-2 px-2.5 py-2 rounded-xl bg-evergreen-950 border border-gold-500/40 text-xs text-stone-200 focus:outline-none focus:border-gold-400">
+                  ${[1, 2, 3, 10, 15, 20, 24, 25].map(d => `<option value="${d}" ${(movie.minDay || 1) === d ? "selected" : ""}>Dec ${d}+</option>`).join("")}
+                </select>
+              </div>
+              <input id="edit-note-${movie.id}" type="text" value="${escapeHtml(movie.note)}" placeholder="Short note" class="w-full px-3 py-2 rounded-xl bg-evergreen-950 border border-gold-500/40 text-xs sm:text-sm text-stone-100 focus:outline-none focus:border-gold-400" />
+              <div class="flex items-center justify-end gap-2">
+                <button type="button" data-cancel-edit="${movie.id}" class="px-3.5 py-2 rounded-xl bg-evergreen-950 hover:bg-evergreen-900 text-stone-300 text-xs font-medium cursor-pointer">
+                  Cancel
+                </button>
+                <button type="button" data-save-edit="${movie.id}" class="px-4 py-2 rounded-xl bg-gold-500 hover:bg-gold-400 text-evergreen-950 text-xs font-bold cursor-pointer">
+                  Save Changes
+                </button>
+              </div>
+            </div>
+          `;
+        }
+
+        return `
+          <div class="bg-evergreen-950/80 border border-gold-500/20 hover:border-gold-500/40 rounded-2xl p-3.5 flex flex-col sm:flex-row sm:items-center justify-between gap-3 transition">
+            <div class="min-w-0 flex-1">
+              <div class="flex flex-wrap items-center gap-2">
+                <span class="text-xs font-mono text-stone-500">#${idx + 1}</span>
+                <h4 class="font-serif font-bold text-sm sm:text-base text-stone-100">${escapeHtml(movie.title)}</h4>
+                <span class="text-xs text-gold-400 font-semibold">(${escapeHtml(movie.year)})</span>
+                <span class="px-2 py-0.5 rounded-md bg-evergreen-800 text-emerald-200 text-[11px]">${escapeHtml(movie.vibe)}</span>
+                ${movie.minDay > 1 ? `<span class="px-2 py-0.5 rounded-md bg-cranberry-800/70 text-gold-300 text-[10px] font-semibold">Dec ${movie.minDay}+</span>` : ""}
+                ${assignedDay !== null ? `<span class="px-2 py-0.5 rounded-md bg-gold-500/20 border border-gold-500/40 text-gold-300 text-[10px] font-bold">On Dec ${assignedDay}</span>` : ""}
+              </div>
+              <p class="text-xs text-stone-400 mt-1 truncate">${escapeHtml(movie.note)}</p>
+            </div>
+
+            <div class="flex items-center gap-2 flex-shrink-0">
+              <button type="button" data-edit-movie="${movie.id}" class="px-3 py-2 rounded-xl bg-evergreen-800 hover:bg-evergreen-700 border border-gold-500/30 text-gold-300 text-xs font-semibold transition cursor-pointer">
+                Edit
+              </button>
+              <button type="button" data-delete-movie="${movie.id}" class="px-3 py-2 rounded-xl bg-cranberry-900/70 hover:bg-cranberry-700 border border-cranberry-600/40 text-stone-200 text-xs font-semibold transition cursor-pointer">
+                Remove
+              </button>
+            </div>
+          </div>
+        `;
+      }).join("");
+
+      // Wire Edit, Save, Cancel, and Delete handlers
+      container.querySelectorAll("[data-edit-movie]").forEach(btn => {
+        btn.addEventListener("click", () => {
+          editingMovieId = Number(btn.getAttribute("data-edit-movie"));
+          renderMasterList();
+        });
+      });
+
+      container.querySelectorAll("[data-cancel-edit]").forEach(btn => {
+        btn.addEventListener("click", () => {
+          editingMovieId = null;
+          renderMasterList();
+        });
+      });
+
+      container.querySelectorAll("[data-save-edit]").forEach(btn => {
+        btn.addEventListener("click", () => {
+          const id = Number(btn.getAttribute("data-save-edit"));
+          const movie = state.movies.find(m => m.id === id);
+          if (!movie) return;
+
+          const newTitle = document.getElementById(`edit-title-${id}`).value.trim();
+          if (!newTitle) {
+            showToast("Movie title cannot be empty.");
+            return;
+          }
+
+          movie.title = newTitle;
+          movie.year = document.getElementById(`edit-year-${id}`).value.trim() || "Classic";
+          movie.vibe = document.getElementById(`edit-vibe-${id}`).value.trim() || "Holiday Feature";
+          movie.note = document.getElementById(`edit-note-${id}`).value.trim();
+          movie.minDay = Number(document.getElementById(`edit-minday-${id}`).value) || 1;
+
+          editingMovieId = null;
+          saveState();
+          renderDashboard();
+          renderCalendarGrid();
+          renderMasterList();
+          showToast(`Updated "${movie.title}"!`);
+        });
+      });
+
+      container.querySelectorAll("[data-delete-movie]").forEach(btn => {
+        btn.addEventListener("click", () => {
+          const id = Number(btn.getAttribute("data-delete-movie"));
+          const movie = state.movies.find(m => m.id === id);
+          if (!movie) return;
+
+          // Remove from master list
+          state.movies = state.movies.filter(m => m.id !== id);
+
+          // If assigned to an open door, close/reset that door
+          const assignedDay = getDayAssignedToMovie(id);
+          if (assignedDay !== null) {
+            delete state.assignments[assignedDay];
+          }
+
+          saveState();
+          renderDashboard();
+          renderCalendarGrid();
+          renderMasterList();
+          showToast(
+            assignedDay !== null
+              ? `Removed "${movie.title}" and reset Dec ${assignedDay}.`
+              : `Removed "${movie.title}" from master list.`
+          );
+        });
+      });
+    }
+
+    function handleAddMovie(e) {
+      e.preventDefault();
+      const titleInput = document.getElementById("new-movie-title");
+      const yearInput = document.getElementById("new-movie-year");
+      const vibeInput = document.getElementById("new-movie-vibe");
+      const noteInput = document.getElementById("new-movie-note");
+      const minDayInput = document.getElementById("new-movie-minday");
+
+      const title = titleInput.value.trim();
+      if (!title) return;
+
+      const maxId = state.movies.reduce((max, m) => Math.max(max, m.id), 0);
+      const newMovie = {
+        id: maxId + 1,
+        title,
+        year: yearInput.value.trim() || "Classic",
+        vibe: vibeInput.value.trim() || "Holiday Feature",
+        note: noteInput.value.trim() || "Custom addition to the December lineup.",
+        minDay: Number(minDayInput.value) || 1
+      };
+
+      state.movies.unshift(newMovie);
+      saveState();
+
+      titleInput.value = "";
+      yearInput.value = "";
+      vibeInput.value = "";
+      noteInput.value = "";
+      minDayInput.value = "1";
+
+      renderDashboard();
+      renderMasterList();
+      playFestiveChime("watch");
+      showToast(`Added "${newMovie.title}" to your master list!`);
+    }
+
+    function handleExportJson() {
+      const payload = {
+        exportedAt: new Date().toISOString(),
+        version: 2,
+        movies: state.movies,
+        assignments: state.assignments,
+        soundEnabled: state.soundEnabled
+      };
+      const blob = new Blob([JSON.stringify(payload, null, 2)], { type: "application/json" });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement("a");
+      a.href = url;
+      a.download = "christmas-movie-advent-backup.json";
+      document.body.appendChild(a);
+      a.click();
+      document.body.removeChild(a);
+      URL.revokeObjectURL(url);
+      showToast("Exported full calendar backup (movies + opened days)!");
+    }
+
+    function handleImportJson(e) {
+      const file = e.target.files?.[0];
+      if (!file) return;
+
+      const reader = new FileReader();
+      reader.onload = (event) => {
+        try {
+          const parsed = JSON.parse(event.target.result);
+          const list = Array.isArray(parsed) ? parsed : parsed.movies;
+          if (!Array.isArray(list) || list.length === 0) {
+            showToast("Invalid JSON format: expected a list of movies.");
+            return;
+          }
+
+          const sanitized = list
+            .filter(item => item && typeof item.title === "string" && item.title.trim())
+            .map((item, index) => ({
+              id: Number(item.id) || index + 1,
+              title: item.title.trim(),
+              year: String(item.year || "Classic").trim(),
+              vibe: String(item.vibe || "Holiday Feature").trim(),
+              note: String(item.note || "").trim(),
+              minDay: Math.min(31, Math.max(1, Number(item.minDay) || 1))
+            }));
+
+          if (sanitized.length === 0) {
+            showToast("No valid movies found in that JSON file.");
+            return;
+          }
+
+          state.movies = sanitized;
+
+          // Restore assignments if present in backup JSON, otherwise keep/prune existing
+          if (parsed && parsed.assignments && typeof parsed.assignments === "object") {
+            state.assignments = parsed.assignments;
+          }
+
+          const validIds = new Set(state.movies.map(m => m.id));
+          for (const [dayStr, entry] of Object.entries(state.assignments)) {
+            if (!entry || !validIds.has(entry.movieId)) {
+              delete state.assignments[dayStr];
+            }
+          }
+
+          saveState();
+          renderDashboard();
+          renderCalendarGrid();
+          renderMasterList();
+          const restoredDays = Object.keys(state.assignments).length;
+          showToast(
+            restoredDays > 0
+              ? `Imported ${sanitized.length} movies & ${restoredDays} opened days!`
+              : `Imported ${sanitized.length} movies!`
+          );
+        } catch (err) {
+          showToast("Could not parse JSON file.");
+        } finally {
+          e.target.value = "";
+        }
+      };
+      reader.readAsText(file);
+    }
+
+    /**
+     * =========================================================================
+     * 9. CUSTOM CONFIRMATION & TOAST NOTIFICATIONS
+     * =========================================================================
+     */
+    function openConfirmDialog({ title, message, confirmLabel, onConfirm }) {
+      document.getElementById("confirm-title").textContent = title;
+      document.getElementById("confirm-message").textContent = message;
+      document.getElementById("confirm-proceed-btn").textContent = confirmLabel;
+      pendingConfirmAction = onConfirm;
+
+      const modal = document.getElementById("confirm-modal");
+      modal.classList.remove("hidden");
+      modal.classList.add("flex");
+    }
+
+    function closeConfirmModal() {
+      pendingConfirmAction = null;
+      const modal = document.getElementById("confirm-modal");
+      modal.classList.add("hidden");
+      modal.classList.remove("flex");
+    }
+
+    function resetCalendar() {
+      state.assignments = {};
+      saveState();
+      closeConfirmModal();
+      renderDashboard();
+      renderCalendarGrid();
+      showToast("Advent calendar doors closed — all movies back in pool!");
+    }
+
+    function restoreOriginalMovies() {
+      state.movies = DEFAULT_MOVIES.map(m => ({ ...m }));
+      state.assignments = {};
+      editingMovieId = null;
+      saveState();
+      closeConfirmModal();
+      renderDashboard();
+      renderCalendarGrid();
+      renderMasterList();
+      showToast("Restored the original 31 curated Christmas movies!");
+    }
+
+    function showToast(msg) {
+      const banner = document.getElementById("toast-banner");
+      const text = document.getElementById("toast-message");
+      text.textContent = msg;
+
+      banner.classList.remove("opacity-0", "translate-y-4");
+      banner.classList.add("opacity-100", "translate-y-0");
+
+      if (toastTimeout) clearTimeout(toastTimeout);
+      toastTimeout = setTimeout(() => {
+        banner.classList.remove("opacity-100", "translate-y-0");
+        banner.classList.add("opacity-0", "translate-y-4");
+      }, 2800);
+    }
+
+    /**
+     * =========================================================================
+     * 10. AMBIENT SNOWFALL CANVAS
+     * =========================================================================
+     */
+    function initSnowCanvas() {
+      const canvas = document.getElementById("snow-canvas");
+      const ctx = canvas.getContext("2d");
+      let width = (canvas.width = window.innerWidth);
+      let height = (canvas.height = window.innerHeight);
+
+      const flakeCount = Math.min(75, Math.floor((width * height) / 18000));
+      const flakes = Array.from({ length: flakeCount }, () => ({
+        x: Math.random() * width,
+        y: Math.random() * height,
+        r: Math.random() * 2.2 + 0.8,
+        speedY: Math.random() * 0.55 + 0.2,
+        speedX: (Math.random() - 0.5) * 0.3,
+        alpha: Math.random() * 0.5 + 0.2
+      }));
+
+      window.addEventListener("resize", () => {
+        width = canvas.width = window.innerWidth;
+        height = canvas.height = window.innerHeight;
+      });
+
+      function animateSnow() {
+        ctx.clearRect(0, 0, width, height);
+        for (const f of flakes) {
+          ctx.beginPath();
+          ctx.arc(f.x, f.y, f.r, 0, Math.PI * 2);
+          ctx.fillStyle = `rgba(243, 217, 130, ${f.alpha})`;
+          ctx.fill();
+
+          f.y += f.speedY;
+          f.x += f.speedX;
+
+          if (f.y > height) {
+            f.y = -5;
+            f.x = Math.random() * width;
+          }
+          if (f.x > width) f.x = 0;
+          if (f.x < 0) f.x = width;
+        }
+        requestAnimationFrame(animateSnow);
+      }
+
+      animateSnow();
+    }
+
+    /**
+     * =========================================================================
+     * 11. BOOTSTRAP & EVENT WIRING
+     * =========================================================================
+     */
+    window.addEventListener("DOMContentLoaded", async () => {
+      await loadState();
+      detectInAppBrowserAndWarn();
+      updateTodayBadge();
+      renderDashboard();
+      renderCalendarGrid();
+      initSnowCanvas();
+
+      // Re-sync if user navigates browser history or pastes a #s= hash
+      window.addEventListener("hashchange", () => {
+        const fromHash = decodeStateFromHash(window.location.hash);
+        if (fromHash && sanitizeAndApplyLoadedState(fromHash)) {
+          renderDashboard();
+          renderCalendarGrid();
+          showToast("Calendar progress synced from URL!");
+        }
+      });
+
+      // Save Link & Warning Banner controls
+      document.getElementById("copy-save-link-btn").addEventListener("click", copySaveLinkToClipboard);
+      document.getElementById("banner-copy-link-btn").addEventListener("click", copySaveLinkToClipboard);
+      document.getElementById("dismiss-storage-warning-btn").addEventListener("click", () => {
+        document.getElementById("storage-warning-banner").classList.add("hidden");
+      });
+      document.getElementById("close-storage-warning-x").addEventListener("click", () => {
+        document.getElementById("storage-warning-banner").classList.add("hidden");
+      });
+
+      // Movie Modal controls
+      document.getElementById("close-movie-modal").addEventListener("click", closeMovieModal);
+      document.getElementById("movie-modal").addEventListener("click", (e) => {
+        if (e.target.id === "movie-modal") closeMovieModal();
+      });
+      document.getElementById("toggle-watched-btn").addEventListener("click", handleToggleWatched);
+      document.getElementById("reroll-movie-btn").addEventListener("click", handleRerollMovie);
+      document.getElementById("manual-swap-btn").addEventListener("click", handleSpecificSwap);
+
+      // Pool Modal controls
+      document.getElementById("open-pool-btn").addEventListener("click", openPoolModal);
+      document.getElementById("close-pool-modal").addEventListener("click", closePoolModal);
+      document.getElementById("pool-modal").addEventListener("click", (e) => {
+        if (e.target.id === "pool-modal") closePoolModal();
+      });
+      document.getElementById("pool-search-input").addEventListener("input", renderPoolList);
+      document.getElementById("pool-filter-select").addEventListener("change", renderPoolList);
+
+      // Master List Customization Modal controls
+      document.getElementById("open-master-btn").addEventListener("click", openMasterModal);
+      document.getElementById("warning-open-master-btn").addEventListener("click", openMasterModal);
+      document.getElementById("close-master-modal").addEventListener("click", closeMasterModal);
+      document.getElementById("master-modal").addEventListener("click", (e) => {
+        if (e.target.id === "master-modal") closeMasterModal();
+      });
+      document.getElementById("add-movie-form").addEventListener("submit", handleAddMovie);
+      document.getElementById("master-search-input").addEventListener("input", renderMasterList);
+      document.getElementById("export-json-btn").addEventListener("click", handleExportJson);
+      document.getElementById("import-json-input").addEventListener("change", handleImportJson);
+      document.getElementById("restore-original-btn").addEventListener("click", () => {
+        openConfirmDialog({
+          title: "Restore Original 31 Movies?",
+          message: "This will replace your custom master list with the original 31 movies and close all doors.",
+          confirmLabel: "Restore Original 31",
+          onConfirm: restoreOriginalMovies
+        });
+      });
+
+      // Reset Doors Confirmation controls
+      document.getElementById("reset-calendar-btn").addEventListener("click", () => {
+        openConfirmDialog({
+          title: "Reset Advent Calendar Doors?",
+          message: "This will close all 31 doors and clear watched checkmarks while keeping your customized master movie list.",
+          confirmLabel: "Yes, Reset Doors",
+          onConfirm: resetCalendar
+        });
+      });
+      document.getElementById("confirm-cancel-btn").addEventListener("click", closeConfirmModal);
+      document.getElementById("confirm-proceed-btn").addEventListener("click", () => {
+        if (typeof pendingConfirmAction === "function") pendingConfirmAction();
+      });
+      document.getElementById("confirm-modal").addEventListener("click", (e) => {
+        if (e.target.id === "confirm-modal") closeConfirmModal();
+      });
+
+      // Sound Toggle
+      document.getElementById("toggle-sound-btn").addEventListener("click", () => {
+        state.soundEnabled = !state.soundEnabled;
+        saveState();
+        renderDashboard();
+        if (state.soundEnabled) playFestiveChime("watch");
+      });
+
+      // Global Escape Key to close open modals
+      document.addEventListener("keydown", (e) => {
+        if (e.key === "Escape") {
+          closeMovieModal();
+          closePoolModal();
+          closeMasterModal();
+          closeConfirmModal();
+        }
+      });
+    });
+  </script>
+</body>
+</html>
